@@ -36,7 +36,7 @@
   }
   @keyframes blobFloat{from{transform:translate(0,0) scale(1);}to{transform:translate(30px,-20px) scale(1.08);}}
 
-  .app{position:relative;z-index:2;max-width:640px;margin:0 auto;padding:16px 16px 170px;}
+  .app{position:relative;z-index:2;max-width:640px;margin:0 auto;padding:16px 16px 190px;}
 
   .glass{
     position:relative;border-radius:var(--radius);
@@ -56,12 +56,7 @@
 
   .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;}
   .brand{display:flex;align-items:center;gap:12px;cursor:pointer;}
-  /* ЛОГОТИП С ПРОЗРАЧНЫМ ФОНОМ */
-  .brand-logo{
-    height:58px;width:auto;max-width:200px;object-fit:contain;
-    filter:drop-shadow(0 6px 16px rgba(255,45,85,.45));
-    background:transparent; /* никакой белой подложки */
-  }
+  .brand-logo{height:58px;width:auto;max-width:200px;object-fit:contain;filter:drop-shadow(0 6px 16px rgba(255,45,85,.45));background:transparent;}
   .brand-fallback{
     font-family:Impact,"Arial Black",sans-serif;font-size:30px;letter-spacing:2px;line-height:1;
     background:linear-gradient(180deg,#fff,#8a8a9a 45%,#fff 55%,#4a4a55);
@@ -150,7 +145,7 @@
   .input::placeholder{color:rgba(255,255,255,.3);}
   .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
 
-  /* ========== ПЛАВАЮЩИЙ ПЛЕЕР ВНИЗУ (ВСЕГДА НА ЭКРАНЕ) ========== */
+  /* плавающий плеер */
   .floating-player{
     position:fixed;left:50%;transform:translateX(-50%);bottom:12px;z-index:100;
     width:calc(100% - 24px);max-width:620px;
@@ -190,10 +185,7 @@
     border-color:rgba(255,150,170,.85);
     box-shadow:0 6px 18px rgba(255,45,85,.55);
   }
-  .fp-btn.mode{
-    width:32px;height:32px;font-size:13px;
-  }
-  /* волна / прогресс */
+  .fp-btn.mode{width:32px;height:32px;font-size:13px;}
   .fp-wave-wrap{margin-top:8px;position:relative;}
   .fp-wave{
     height:34px;display:flex;align-items:center;gap:2px;
@@ -224,7 +216,7 @@
   .fp-vol input{height:4px;}
   .fp-vol-val{font-size:10px;color:var(--muted);width:32px;text-align:right;font-variant-numeric:tabular-nums;flex:none;}
 
-  /* список избранного */
+  /* Избранное + плейлисты */
   .fav-list{display:flex;flex-direction:column;gap:8px;}
   .fav-item{
     display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:16px;
@@ -239,11 +231,25 @@
   .fav-sub{font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .fav-del{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);font-size:12px;flex:none;}
 
+  .pl-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;}
+  .pl-chip{
+    padding:8px 14px;border-radius:999px;font-size:12px;font-weight:800;cursor:pointer;
+    border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);color:#fff;
+    transition:.18s;
+  }
+  .pl-chip.active{background:linear-gradient(160deg,var(--accent2),#b8002e);border-color:rgba(255,150,170,.8);box-shadow:0 6px 18px rgba(255,45,85,.4);}
+  .pl-add{padding:8px 14px;border-radius:999px;font-size:12px;font-weight:800;cursor:pointer;border:1px dashed rgba(255,255,255,.35);background:transparent;color:#fff;}
+  .pl-actions{display:flex;gap:6px;align-items:center;margin-bottom:10px;}
+  .pl-actions .input{flex:1;}
+  .pl-select{
+    padding:9px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);color:#fff;font-size:12.5px;outline:none;
+  }
+
   .watermark{position:absolute;z-index:5;height:30px;max-width:140px;object-fit:contain;opacity:.92;filter:drop-shadow(0 2px 10px rgba(0,0,0,.75));pointer-events:none;right:14px;bottom:12px;}
   .watermark.hidden{display:none;}
 
   .hidden{display:none !important;}
-  .toast{position:fixed;left:50%;bottom:200px;transform:translateX(-50%) translateY(20px);padding:11px 18px;border-radius:999px;font-size:12.5px;font-weight:700;background:rgba(20,8,12,.92);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(16px);color:#fff;opacity:0;pointer-events:none;transition:.25s;z-index:200;box-shadow:0 12px 30px rgba(0,0,0,.5);}
+  .toast{position:fixed;left:50%;bottom:210px;transform:translateX(-50%) translateY(20px);padding:11px 18px;border-radius:999px;font-size:12.5px;font-weight:700;background:rgba(20,8,12,.92);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(16px);color:#fff;opacity:0;pointer-events:none;transition:.25s;z-index:200;box-shadow:0 12px 30px rgba(0,0,0,.5);}
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
   .file-hint{font-size:11px;color:var(--muted);margin-top:8px;text-align:center;}
   audio{display:none;}
@@ -254,7 +260,6 @@
 
   <div class="topbar">
     <div class="brand">
-      <!-- Логотип с прозрачным фоном (твой файл) -->
       <img id="brandLogo" class="brand-logo hidden" alt="logo">
       <div id="brandFallback" class="brand-fallback">CHIPS</div>
     </div>
@@ -283,38 +288,38 @@
       <div class="section-title">Шаблоны звука <span>FX</span></div>
       <div class="presets" id="presets"></div>
     </div>
-
     <div class="section glass">
       <div class="section-title">Эквалайзер <span>EQ</span></div>
       <div id="eqContainer"></div>
       <button class="btn ghost small block" style="margin-top:8px" onclick="resetEQ()">Сбросить EQ</button>
     </div>
-
     <div class="section glass">
       <div class="section-title">Тонкая настройка</div>
-      <div class="fx-item">
-        <div class="fx-top"><span>Скорость</span><b id="speedVal">1.00x</b></div>
-        <input type="range" id="speed" min="0.60" max="1.60" step="0.01" value="1.00">
-      </div>
-      <div class="fx-item">
-        <div class="fx-top"><span>Реверб</span><b id="reverbVal">0%</b></div>
-        <input type="range" id="reverb" min="0" max="100" step="1" value="0">
-      </div>
-      <div class="fx-item">
-        <div class="fx-top"><span>Бас-буст</span><b id="bassVal">0 dB</b></div>
-        <input type="range" id="bass" min="-12" max="18" step="1" value="0">
-      </div>
-      <div class="fx-item">
-        <div class="fx-top"><span>Громкость эффекта</span><b id="gainVal">0 dB</b></div>
-        <input type="range" id="gain" min="-12" max="12" step="1" value="0">
-      </div>
+      <div class="fx-item"><div class="fx-top"><span>Скорость</span><b id="speedVal">1.00x</b></div><input type="range" id="speed" min="0.60" max="1.60" step="0.01" value="1.00"></div>
+      <div class="fx-item"><div class="fx-top"><span>Реверб</span><b id="reverbVal">0%</b></div><input type="range" id="reverb" min="0" max="100" step="1" value="0"></div>
+      <div class="fx-item"><div class="fx-top"><span>Бас-буст</span><b id="bassVal">0 dB</b></div><input type="range" id="bass" min="-12" max="18" step="1" value="0"></div>
+      <div class="fx-item"><div class="fx-top"><span>Громкость эффекта</span><b id="gainVal">0 dB</b></div><input type="range" id="gain" min="-12" max="12" step="1" value="0"></div>
     </div>
   </div>
 
   <!-- ИЗБРАННОЕ -->
   <div id="tab-favorites" class="hidden">
     <div class="section glass">
-      <div class="section-title">Моё избранное <span id="favCount">0</span></div>
+      <div class="section-title">Плейлисты</div>
+      <div class="pl-row" id="plRow"></div>
+      <div class="pl-actions">
+        <input class="input" id="newPlName" placeholder="Название нового плейлиста">
+        <button class="btn primary small" onclick="createPlaylist()">＋</button>
+      </div>
+    </div>
+    <div class="section glass">
+      <div class="section-title">Треки <span id="favCount">0</span></div>
+      <div class="pl-actions">
+        <select class="pl-select" id="plSelectMove">
+          <option value="">— выбрать плейлист —</option>
+        </select>
+        <button class="btn ghost small" onclick="moveCurrentToPlaylist()">В плейлист</button>
+      </div>
       <div id="favList" class="fav-list"></div>
       <div id="favEmpty" class="file-hint" style="margin-top:10px">Нажми ❤ на плеере, чтобы добавить трек</div>
     </div>
@@ -333,7 +338,7 @@
     </div>
     <div class="section glass">
       <div class="section-title">Экспорт музыки</div>
-      <p style="font-size:12.5px;color:var(--muted);line-height:1.5;margin:0 0 14px">Сохраняется обработанный трек с эффектами и тегами: название, исполнитель, альбом, жанр.</p>
+      <p style="font-size:12.5px;color:var(--muted);line-height:1.5;margin:0 0 14px">Сохраняется обработанный трек с эффектами и тегами.</p>
       <button class="btn primary block" style="margin-bottom:10px" onclick="exportAudio()">🎵 Скачать WAV (с тегами)</button>
       <div class="file-hint" id="exportHint"></div>
     </div>
@@ -341,7 +346,7 @@
 
 </div>
 
-<!-- ========== ПЛАВАЮЩИЙ ПЛЕЕР (ВСЕГДА НА ЭКРАНЕ) ========== -->
+<!-- ПЛАВАЮЩИЙ ПЛЕЕР -->
 <div class="floating-player" id="floatingPlayer">
   <div class="fp-top">
     <img id="fpCover" class="fp-cover" alt="cover">
@@ -349,16 +354,14 @@
       <div class="fp-title" id="fpTitle">Трек не загружен</div>
       <div class="fp-artist" id="fpArtist">Выбери аудиофайл</div>
     </div>
-    <div class="fp-btn mode" id="modeBtn" title="Режим воспроизведения" onclick="cycleMode()">🔁</div>
+    <div class="fp-btn mode" id="modeBtn" title="Режим" onclick="cycleMode()">🔁</div>
     <div class="fp-btn heart" id="heartBtn" title="В избранное" onclick="toggleFavoriteCurrent()">♡</div>
     <div class="fp-btn play" id="fpPlayBtn" onclick="togglePlay()">▶</div>
   </div>
-
   <div class="fp-wave-wrap">
     <div class="fp-wave" id="fpWave"></div>
     <div class="fp-times"><span id="fpCurTime">0:00</span><span id="fpDurTime">0:00</span></div>
   </div>
-
   <div class="fp-bottom">
     <span class="fp-vol-ico">🔊</span>
     <div class="fp-vol"><input type="range" id="fpVol" min="0" max="1" step="0.01" value="0.9"></div>
@@ -370,11 +373,7 @@
 <audio id="audio" crossorigin="anonymous"></audio>
 
 <script>
-/* ============================================================
-   CHIPS Music Studio — с избранным, плейлистом, режимами
-   ============================================================ */
-const LOGO_URL = "logo.png"; // твой логотип с ПРОЗРАЧНЫМ фоном (png/svg) в репо
-
+const LOGO_URL = "logo.png";
 const tg = window.Telegram?.WebApp;
 if (tg) { tg.ready(); tg.expand(); }
 
@@ -386,12 +385,12 @@ let sourceNode=null, gainNode=null, bassNode=null, eqNodes=[], reverbNode=null, 
 let isPlaying = false, currentObjectUrl = null, peaks = [];
 const WAVE_BARS = 64;
 
-// Плейлист (избранное)
-let favorites = [];      // [{id, title, artist, album, genre, cover, dataUrl}]
+let favorites = [];
+let playlists = [];           // [{id, name, trackIds:[]}]
 let currentFavId = null;
-let playMode = 'sequence'; // sequence | repeat-all | repeat-one | shuffle
-let shuffleOrder = [];
-let shuffleIndex = 0;
+let currentPlaylistId = null; // просматриваемый плейлист (null = все треки)
+let playMode = 'sequence';
+let currentFileFingerprint = null; // для привязки лайка к файлу
 
 const EQ_BANDS = [
   { label:'60 Hz', freq:60, type:'lowshelf' },
@@ -413,14 +412,14 @@ const PRESETS = [
 ];
 let activePreset = 'normal';
 
-/* ---------- Часы ---------- */
+/* Часы */
 function updateClock(){
   const d = new Date();
   $('clockPill').textContent = String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
 }
 setInterval(updateClock, 30000);
 
-/* ---------- Реальные пики ---------- */
+/* Пики */
 function computePeaks(buffer, bars = WAVE_BARS){
   const out = new Array(bars).fill(0);
   const chCount = buffer.numberOfChannels, len = buffer.length, step = Math.floor(len/bars);
@@ -463,7 +462,6 @@ function updateWaveProgress(){
   const thumb = $('fpThumb'); if(thumb) thumb.style.left = (pct*100)+'%';
 }
 
-/* ---------- Пресеты / EQ / граф ---------- */
 function buildPresets(){
   const wrap = $('presets');
   wrap.innerHTML = PRESETS.map(p => `<div class="preset ${p.id===activePreset?'active':''}" data-id="${p.id}">${p.name}<small>${p.sub}</small></div>`).join('');
@@ -492,7 +490,7 @@ function switchTab(name){
   if(name==='favorites') renderFavorites();
 }
 
-/* ---------- Загрузка аудио (в текущий плеер) ---------- */
+/* ---------- Загрузка нового аудио ---------- */
 $('audioInput').addEventListener('change', async e => {
   const file = e.target.files[0]; if(!file) return;
   $('fileHint').textContent = 'Загружается: '+file.name;
@@ -506,19 +504,41 @@ $('audioInput').addEventListener('change', async e => {
   audioBuffer = await ctx.decodeAudioData(arrBuf.slice(0));
   ctx.close();
 
+  // уникальный отпечаток файла для привязки лайка
+  currentFileFingerprint = await hashBuffer(arrBuf);
+
   peaks = computePeaks(audioBuffer, WAVE_BARS);
   buildWave();
 
   const baseName = file.name.replace(/\.[^.]+$/,'');
-  if(!$('inTitle').value.trim()) $('inTitle').value = baseName;
+  if(!$('inTitle').value.trim() || $('inTitle').value === 'Трек не загружен') $('inTitle').value = baseName;
   updateMetaUI();
-  $('fileHint').textContent = `✓ Загружено: ${file.name} (${(file.size/1024/1024).toFixed(2)} МБ)`;
-  toast('Аудио загружено');
-  setupPlayback();
+
+  // сброс currentFavId — новый трек
   currentFavId = null;
   updateHeartUI();
+
+  $('fileHint').textContent = `✓ Загружено: ${file.name} (${(file.size/1024/1024).toFixed(2)} МБ)`;
+  toast('Аудио загружено');
+
+  // пересоздаём граф (MediaElementSource можно создать только один раз на элемент)
+  setupPlayback();
+  audioCtx?.resume();
+  audio.play().then(()=>{ isPlaying=true; updatePlayUI(); }).catch(()=>{});
 });
 
+async function hashBuffer(ab){
+  try{
+    const h = await crypto.subtle.digest('SHA-256', ab);
+    return Array.from(new Uint8Array(h)).map(b=>b.toString(16).padStart(2,'0')).join('');
+  }catch(e){
+    // fallback
+    return 'fp_'+ab.byteLength+'_'+Date.now();
+  }
+}
+
+/* ---------- Граф ---------- */
+let audioSourceCreated = false;
 function ensureAudioContext(){
   if(!audioCtx){
     const AC = window.AudioContext || window.webkitAudioContext;
@@ -541,8 +561,13 @@ function makeReverbImpulse(ctx, seconds, decay){
 }
 function setupPlayback(){
   ensureAudioContext();
-  if(sourceNode){ try{sourceNode.stop();}catch(e){} try{sourceNode.disconnect();}catch(e){} }
-  sourceNode = audioCtx.createMediaElementSource(audio);
+  if(sourceNode){ try{sourceNode.stop();}catch(e){} try{sourceNode.disconnect();}catch(e){} sourceNode=null; }
+  // createMediaElementSource можно вызывать только один раз для одного элемента,
+  // поэтому создаём один раз и переподключаем
+  if(!audioSourceCreated){
+    sourceNode = audioCtx.createMediaElementSource(audio);
+    audioSourceCreated = true;
+  }
   sourceNode.connect(bassNode);
   applyLiveParams();
 }
@@ -582,16 +607,11 @@ function togglePlay(){
   if(!audio.src){ toast('Сначала загрузи аудио'); return; }
   if(audio.paused){ audioCtx?.resume(); audio.play(); } else audio.pause();
 }
-function seekBy(sec){ if(!audio.src) return; audio.currentTime=Math.max(0,Math.min(audio.duration||0, audio.currentTime+sec)); }
 audio.addEventListener('play', ()=>{ isPlaying=true; updatePlayUI(); updateWaveProgress(); });
 audio.addEventListener('pause', ()=>{ isPlaying=false; updatePlayUI(); updateWaveProgress(); });
 audio.addEventListener('timeupdate', ()=>{ updateProgress(); updateWaveProgress(); });
 audio.addEventListener('loadedmetadata', updateProgress);
-audio.addEventListener('ended', ()=>{ 
-  isPlaying=false; updatePlayUI(); updateWaveProgress();
-  // логика перехода
-  handleTrackEnd();
-});
+audio.addEventListener('ended', ()=>{ isPlaying=false; updatePlayUI(); updateWaveProgress(); handleTrackEnd(); });
 
 function updatePlayUI(){
   $('fpPlayBtn').textContent = isPlaying ? '⏸' : '▶';
@@ -603,7 +623,6 @@ function updateProgress(){
   $('fpDurTime').textContent = fmt(audio.duration||0);
 }
 
-/* ---------- Ручная перемотка по волне (в плавающем плеере) ---------- */
 (function setupScrub(){
   const wave=$('fpWave'); let dragging=false;
   function pctFromEvent(e){ const rect=wave.getBoundingClientRect(); const cx=e.touches?e.touches[0].clientX:e.clientX; return Math.max(0,Math.min(1,(cx-rect.left)/rect.width)); }
@@ -615,80 +634,74 @@ function updateProgress(){
   wave.addEventListener('touchstart', down, {passive:false}); wave.addEventListener('touchmove', move, {passive:false}); wave.addEventListener('touchend', up, {passive:false});
 })();
 
-/* ---------- Громкость ---------- */
 $('fpVol').addEventListener('input', e=>{
   audio.volume = +e.target.value;
   $('fpVolVal').textContent = Math.round(e.target.value*100)+'%';
 });
 
-/* ---------- Метаданные ---------- */
+/* ---------- Мета ---------- */
 function updateMetaUI(){
-  const t = $('inTitle').value || 'Трек не загружен';
-  const a = $('inArtist').value || 'Выбери аудиофайл';
-  $('fpTitle').textContent = t;
-  $('fpArtist').textContent = a;
+  $('fpTitle').textContent = $('inTitle').value || 'Трек не загружен';
+  $('fpArtist').textContent = $('inArtist').value || 'Выбери аудиофайл';
 }
 ['inTitle','inArtist','inAlbum','inGenre'].forEach(id=> $(id).addEventListener('input', updateMetaUI));
 
-/* ---------- Избранное: сохранение/загрузка ---------- */
+/* ---------- Избранное ---------- */
 function loadFavorites(){
   try{
-    const raw = localStorage.getItem('chips_favorites');
-    favorites = raw ? JSON.parse(raw) : [];
-  }catch(e){ favorites = []; }
-  renderFavorites();
-  updateFavCount();
+    const rawFav = localStorage.getItem('chips_favorites_v2');
+    favorites = rawFav ? JSON.parse(rawFav) : [];
+    const rawPl = localStorage.getItem('chips_playlists_v2');
+    playlists = rawPl ? JSON.parse(rawPl) : [];
+  }catch(e){ favorites=[]; playlists=[]; }
+  renderPlaylists(); renderFavorites(); updateFavCount();
 }
 function saveFavorites(){
-  try{ localStorage.setItem('chips_favorites', JSON.stringify(favorites)); }catch(e){ toast('Не удалось сохранить: '+e.message); }
+  try{
+    localStorage.setItem('chips_favorites_v2', JSON.stringify(favorites));
+    localStorage.setItem('chips_playlists_v2', JSON.stringify(playlists));
+  }catch(e){ toast('Не удалось сохранить: '+e.message); }
 }
 function updateFavCount(){ $('favCount').textContent = favorites.length; }
 
 function currentTrackData(){
-  const cover = $('fpCover').src;
   return {
     title: $('inTitle').value || 'Без названия',
     artist: $('inArtist').value || 'Исполнитель',
     album: $('inAlbum').value || '',
     genre: $('inGenre').value || '',
-    cover: cover
+    cover: $('fpCover').src
   };
 }
 
 function toggleFavoriteCurrent(){
   if(!audio.src){ toast('Сначала загрузи аудио'); return; }
 
-  // если текущий уже в избранном — удаляем
+  // если лайкнут этот же файл — убираем
   if(currentFavId){
     favorites = favorites.filter(f=>f.id!==currentFavId);
+    // удаляем из плейлистов
+    playlists.forEach(pl=> pl.trackIds = pl.trackIds.filter(id=>id!==currentFavId));
     currentFavId = null;
     saveFavorites(); renderFavorites(); updateFavCount(); updateHeartUI();
     toast('Удалено из избранного');
     return;
   }
 
-  // иначе сохраняем
   const meta = currentTrackData();
   const id = 'fav_'+Date.now()+'_'+Math.floor(Math.random()*1e5);
 
-  // читаем аудио как dataURL, чтобы сохранить в localStorage
   fetch(currentObjectUrl).then(r=>r.blob()).then(blob=>{
     const reader = new FileReader();
     reader.onload = () => {
       const dataUrl = reader.result;
-      const item = { id, ...meta, dataUrl };
+      const item = { id, fingerprint: currentFileFingerprint, ...meta, dataUrl };
       favorites.unshift(item);
-      saveFavorites();
-      currentFavId = id;
-      renderFavorites();
-      updateFavCount();
-      updateHeartUI();
+      saveFavorites(); currentFavId = id; renderFavorites(); updateFavCount(); updateHeartUI();
       toast('Добавлено в избранное');
     };
     reader.readAsDataURL(blob);
-  }).catch(err=>{
-    toast('Ошибка сохранения: '+err.message);
-  });
+  }).catch(err=> toast('Ошибка: '+err.message));
 }
 
 function updateHeartUI(){
@@ -697,13 +710,63 @@ function updateHeartUI(){
   else { btn.textContent='♡'; btn.classList.remove('on'); }
 }
 
+/* обновление текущего трека в избранном при изменении метаданных */
+['inTitle','inArtist','inAlbum','inGenre'].forEach(id=>{
+  $(id).addEventListener('change', ()=>{
+    if(!currentFavId) return;
+    const f = favorites.find(x=>x.id===currentFavId);
+    if(!f) return;
+    const meta = currentTrackData();
+    f.title=meta.title; f.artist=meta.artist; f.album=meta.album; f.genre=meta.genre; f.cover=meta.cover;
+    saveFavorites(); renderFavorites();
+  });
+});
+
+/* ---------- Плейлисты ---------- */
+function renderPlaylists(){
+  const row = $('plRow');
+  const all = `<div class="pl-chip ${currentPlaylistId===null?'active':''}" data-id="">Все треки</div>`;
+  const chips = playlists.map(pl=>`<div class="pl-chip ${currentPlaylistId===pl.id?'active':''}" data-id="${pl.id}">${escapeHtml(pl.name)} <small>(${pl.trackIds.length})</small></div>`).join('');
+  row.innerHTML = all + chips + `<div class="pl-add" onclick="createPlaylist()">＋ Новый</div>`;
+  row.querySelectorAll('.pl-chip').forEach(el=>{
+    el.onclick = ()=>{
+      currentPlaylistId = el.dataset.id || null;
+      renderPlaylists(); renderFavorites(); renderPlaylistSelect();
+    };
+  });
+
+  const sel = $('plSelectMove');
+  sel.innerHTML = `<option value="">— выбрать плейлист —</option>` + playlists.map(pl=>`<option value="${pl.id}">${escapeHtml(pl.name)}</option>`).join('');
+}
+function createPlaylist(){
+  const name = $('newPlName').value.trim();
+  if(!name){ toast('Введите название'); return; }
+  const id = 'pl_'+Date.now();
+  playlists.push({ id, name, trackIds:[] });
+  $('newPlName').value='';
+  saveFavorites(); renderPlaylists(); toast('Плейлист создан');
+}
+function moveCurrentToPlaylist(){
+  const plId = $('plSelectMove').value;
+  if(!plId){ toast('Выбери плейлист'); return; }
+  if(!currentFavId){ toast('Сначала лайкни трек'); return; }
+  const pl = playlists.find(p=>p.id===plId); if(!pl) return;
+  if(!pl.trackIds.includes(currentFavId)) pl.trackIds.push(currentFavId);
+  saveFavorites(); renderPlaylists(); renderFavorites(); toast('Добавлено в «'+pl.name+'»');
+}
+
 /* ---------- Рендер избранного ---------- */
 function renderFavorites(){
   const list = $('favList');
   const empty = $('favEmpty');
-  if(!favorites.length){ list.innerHTML=''; empty.style.display='block'; return; }
+  let items = favorites;
+  if(currentPlaylistId){
+    const pl = playlists.find(p=>p.id===currentPlaylistId);
+    items = pl ? favorites.filter(f=>pl.trackIds.includes(f.id)) : [];
+  }
+  if(!items.length){ list.innerHTML=''; empty.style.display='block'; return; }
   empty.style.display='none';
-  list.innerHTML = favorites.map(f => `
+  list.innerHTML = items.map(f => `
     <div class="fav-item ${f.id===currentFavId?'current':''}" data-id="${f.id}">
       <img class="fav-cover" src="${f.cover}" alt="cover">
       <div class="fav-meta">
@@ -713,20 +776,17 @@ function renderFavorites(){
       <div class="fav-del" data-del="${f.id}">✕</div>
     </div>
   `).join('');
-
   list.querySelectorAll('.fav-item').forEach(el=>{
-    el.onclick = (e)=>{
-      if(e.target.dataset.del) return;
-      playFavorite(el.dataset.id);
-    };
+    el.onclick = (e)=>{ if(e.target.dataset.del) return; playFavorite(el.dataset.id); };
   });
   list.querySelectorAll('.fav-del').forEach(el=>{
     el.onclick = (e)=>{
       e.stopPropagation();
       const id = el.dataset.del;
       favorites = favorites.filter(f=>f.id!==id);
+      playlists.forEach(pl=> pl.trackIds = pl.trackIds.filter(tid=>tid!==id));
       if(currentFavId===id) currentFavId=null;
-      saveFavorites(); renderFavorites(); updateFavCount(); updateHeartUI();
+      saveFavorites(); renderFavorites(); renderPlaylists(); updateFavCount(); updateHeartUI();
       toast('Удалено');
     };
   });
@@ -735,26 +795,21 @@ function escapeHtml(s){ return String(s).replace(/[&<>"']/g, m=>({'&':'&amp;','<
 
 /* ---------- Воспроизведение из избранного ---------- */
 async function playFavorite(id){
-  const item = favorites.find(f=>f.id===id);
-  if(!item) return;
+  const item = favorites.find(f=>f.id===id); if(!item) return;
 
-  // мета
   $('inTitle').value = item.title;
   $('inArtist').value = item.artist;
   $('inAlbum').value = item.album || '';
   $('inGenre').value = item.genre || '';
   updateMetaUI();
 
-  // аудио
   try{
-    // dataUrl -> blob url
     const res = await fetch(item.dataUrl);
     const blob = await res.blob();
     if(currentObjectUrl) URL.revokeObjectURL(currentObjectUrl);
     currentObjectUrl = URL.createObjectURL(blob);
     audio.src = currentObjectUrl;
 
-    // декодируем для волны
     const arrBuf = await blob.arrayBuffer();
     const AC = window.AudioContext || window.webkitAudioContext;
     const ctx = new AC();
@@ -762,80 +817,69 @@ async function playFavorite(id){
     ctx.close();
     peaks = computePeaks(audioBuffer, WAVE_BARS);
     buildWave();
-
-    // обложка
     if(item.cover) $('fpCover').src = item.cover;
-  }catch(e){
-    toast('Ошибка загрузки трека: '+e.message);
-    return;
-  }
+    currentFileFingerprint = item.fingerprint || null;
+  }catch(e){ toast('Ошибка: '+e.message); return; }
 
   currentFavId = id;
-  updateHeartUI();
-  renderFavorites();
-
+  updateHeartUI(); renderFavorites();
   setupPlayback();
   audioCtx?.resume();
   audio.play().catch(()=>{});
-  toast('Играет: '+item.title);
 }
 
-/* ---------- Режимы воспроизведения ---------- */
+/* ---------- Режимы ---------- */
 function cycleMode(){
   const modes = ['sequence','repeat-all','repeat-one','shuffle'];
-  const idx = modes.indexOf(playMode);
-  playMode = modes[(idx+1)%modes.length];
-  updateModeUI();
-  toast('Режим: '+modeLabel(playMode));
+  playMode = modes[(modes.indexOf(playMode)+1)%modes.length];
+  updateModeUI(); toast('Режим: '+modeLabel(playMode));
 }
-function modeLabel(m){
-  return {sequence:'по порядку', 'repeat-all':'повтор списка', 'repeat-one':'повтор трека', shuffle:'вперемешку'}[m];
-}
+function modeLabel(m){ return {sequence:'по порядку','repeat-all':'повтор списка','repeat-one':'повтор трека',shuffle:'вперемешку'}[m]; }
 function updateModeUI(){
   const btn = $('modeBtn');
-  const map = {sequence:'🔁', 'repeat-all':'🔂', 'repeat-one':'🔂', shuffle:'🔀'};
-  btn.textContent = map[playMode];
-  btn.title = 'Режим: '+modeLabel(playMode);
+  const map = {sequence:'🔁','repeat-all':'🔂','repeat-one':'🔂',shuffle:'🔀'};
+  btn.textContent = map[playMode]; btn.title = 'Режим: '+modeLabel(playMode);
   btn.style.opacity = playMode==='sequence' ? .6 : 1;
 }
 
-/* ---------- Переход по окончании ---------- */
+/* ---------- Переход по окончании / next / prev ---------- */
+function getActiveList(){
+  if(currentPlaylistId){
+    const pl = playlists.find(p=>p.id===currentPlaylistId);
+    if(pl) return favorites.filter(f=>pl.trackIds.includes(f.id));
+  }
+  return favorites;
+}
 function handleTrackEnd(){
-  if(!favorites.length){ return; }
+  const list = getActiveList();
+  if(!list.length) return;
   if(playMode==='repeat-one' && currentFavId){
     audio.currentTime=0; audio.play(); return;
   }
   if(playMode==='shuffle'){
-    const next = favorites[Math.floor(Math.random()*favorites.length)];
-    if(next) playFavorite(next.id);
-    return;
-  }
-  const idx = favorites.findIndex(f=>f.id===currentFavId);
-  if(idx === -1){ if(favorites[0]) playFavorite(favorites[0].id); return; }
-  let nextIdx = idx+1;
-  if(nextIdx >= favorites.length){
-    if(playMode==='repeat-all') nextIdx = 0;
-    else return; // sequence — стоп
-  }
-  playFavorite(favorites[nextIdx].id);
-}
-
-/* ---------- Кнопки next/prev (добавим в плеер) ---------- */
-function playNext(){
-  if(!favorites.length) return;
-  if(playMode==='shuffle'){
-    const next = favorites[Math.floor(Math.random()*favorites.length)];
+    const next = list[Math.floor(Math.random()*list.length)];
     if(next) playFavorite(next.id); return;
   }
-  let idx = favorites.findIndex(f=>f.id===currentFavId);
-  idx = (idx+1) % favorites.length;
-  playFavorite(favorites[idx].id);
+  const idx = list.findIndex(f=>f.id===currentFavId);
+  if(idx === -1){ if(list[0]) playFavorite(list[0].id); return; }
+  let nextIdx = idx+1;
+  if(nextIdx >= list.length){
+    if(playMode==='repeat-all') nextIdx = 0; else return;
+  }
+  playFavorite(list[nextIdx].id);
+}
+function playNext(){
+  const list = getActiveList(); if(!list.length) return;
+  if(playMode==='shuffle'){ const next=list[Math.floor(Math.random()*list.length)]; if(next) playFavorite(next.id); return; }
+  let idx = list.findIndex(f=>f.id===currentFavId);
+  idx = (idx+1)%list.length;
+  playFavorite(list[idx].id);
 }
 function playPrev(){
-  if(!favorites.length) return;
-  let idx = favorites.findIndex(f=>f.id===currentFavId);
-  idx = (idx-1+favorites.length) % favorites.length;
-  playFavorite(favorites[idx].id);
+  const list = getActiveList(); if(!list.length) return;
+  let idx = list.findIndex(f=>f.id===currentFavId);
+  idx = (idx-1+list.length)%list.length;
+  playFavorite(list[idx].id);
 }
 
 /* ---------- Экспорт WAV с тегами ---------- */
@@ -861,7 +905,7 @@ async function exportAudio(){
     const title=($('inTitle').value||'track').replace(/[^\w\s-]/g,'').trim();
     const artist=($('inArtist').value||'').replace(/[^\w\s-]/g,'').trim();
     downloadBlob(wavBlob,(artist?artist+' - ':'')+(title||'track')+'.wav');
-    $('exportHint').textContent='✓ Аудио скачано (WAV с тегами)';
+    $('exportHint').textContent='✓ Аудио скачано';
     toast('Аудио экспортировано');
   }).catch(err=>{ $('exportHint').textContent='Ошибка: '+err.message; });
 }
