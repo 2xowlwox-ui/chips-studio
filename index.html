@@ -56,7 +56,11 @@
 
   .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;}
   .brand{display:flex;align-items:center;gap:12px;cursor:pointer;}
-  .brand-logo{height:58px;width:auto;max-width:200px;object-fit:contain;filter:drop-shadow(0 6px 16px rgba(255,45,85,.45));background:transparent;}
+  .brand-logo{
+    height:58px;width:auto;max-width:200px;object-fit:contain;
+    filter:drop-shadow(0 6px 16px rgba(255,45,85,.45));
+    background:transparent !important;
+  }
   .brand-fallback{
     font-family:Impact,"Arial Black",sans-serif;font-size:30px;letter-spacing:2px;line-height:1;
     background:linear-gradient(180deg,#fff,#8a8a9a 45%,#fff 55%,#4a4a55);
@@ -361,38 +365,28 @@ const PRESETS = [
 ];
 let activePreset = 'normal';
 
-/* ---------- УДАЛЕНИЕ ЧЁРНОГО ФОНА У ЛОГОТИПА ---------- */
-async function removeBlackBackground(dataUrl, threshold=42, softness=28){
-  return new Promise((resolve, reject)=>{
-    const img = new Image();
-    img.crossOrigin='anonymous';
-    img.onload = ()=>{
-      const c = document.createElement('canvas');
-      const w = img.naturalWidth || img.width;
-      const h = img.naturalHeight || img.height;
-      c.width = w; c.height = h;
-      const ctx = c.getContext('2d');
-      ctx.drawImage(img, 0, 0);
-
-      const imageData = ctx.getImageData(0,0,w,h);
-      const d = imageData.data;
-
-      for(let i=0;i<d.length;i+=4){
-        const r=d[i], g=d[i+1], b=d[i+2];
-        const maxc = Math.max(r,g,b);
-        if(maxc < threshold){
-          d[i+3] = 0;
-        } else if(maxc < threshold + softness){
-          const t = (maxc - threshold) / softness;
-          d[i+3] = Math.round(t * 255);
-        }
-      }
-      ctx.putImageData(imageData, 0, 0);
-      resolve(c.toDataURL('image/png'));
-    };
-    img.onerror = reject;
-    img.src = dataUrl;
-  });
+/* ---------- УДАЛЕНИЕ ЧЁРНОГО ФОНА (canvas) ---------- */
+function removeBlackBackgroundFromImage(img, threshold=42, softness=28){
+  const c = document.createElement('canvas');
+  const w = img.naturalWidth || img.width;
+  const h = img.naturalHeight || img.height;
+  c.width = w; c.height = h;
+  const ctx = c.getContext('2d');
+  ctx.drawImage(img, 0, 0);
+  const imageData = ctx.getImageData(0,0,w,h);
+  const d = imageData.data;
+  for(let i=0;i<d.length;i+=4){
+    const r=d[i], g=d[i+1], b=d[i+2];
+    const maxc = Math.max(r,g,b);
+    if(maxc < threshold){
+      d[i+3] = 0;
+    } else if(maxc < threshold + softness){
+      const t = (maxc - threshold) / softness;
+      d[i+3] = Math.round(t * 255);
+    }
+  }
+  ctx.putImageData(imageData, 0, 0);
+  return c.toDataURL('image/png');
 }
 
 /* ---------- Часы ---------- */
@@ -458,29 +452,34 @@ function buildEQ(){
   });
 }
 
-/* ---------- ЛОГОТИП: автоматически берём logo.png и убираем чёрный фон ---------- */
-async function setupLogo(){
+/* ---------- ЛОГОТИП: грузим logo.png, убираем чёрный фон, без кнопок ---------- */
+function setupLogo(){
   const img=$('brandLogo'), fb=$('brandFallback');
 
-  // 1) если уже есть сохранённый прозрачный вариант — используем
-  const saved=localStorage.getItem('chips_logo_data');
-  if(saved){ img.src=saved; img.classList.remove('hidden'); fb.classList.add('hidden'); return; }
+  // Старый кэш удаляем, чтобы не мешал
+  try{ localStorage.removeItem('chips_logo_data'); localStorage.removeItem('chips_logo_clean_v1'); }catch(e){}
 
-  // 2) пробуем загрузить logo.png, прогнать через удаление чёрного фона
-  try{
-    const resp = await fetch(LOGO_URL, {cache:'no-store'});
-    if(!resp.ok) throw new Error('no logo');
-    const blob = await resp.blob();
-    const dataUrl = await new Promise((res,rej)=>{
-      const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=rej; r.readAsDataURL(blob);
-    });
-    const transparent = await removeBlackBackground(dataUrl, 42, 28);
-    try{ localStorage.setItem('chips_logo_data', transparent); }catch(e){}
-    img.src = transparent;
-    img.classList.remove('hidden'); fb.classList.add('hidden');
-  }catch(e){
-    // файла нет — оставляем fallback
-  }
+  const source = new Image();
+  source.crossOrigin = 'anonymous';
+
+  source.onload = () => {
+    try{
+      // убираем чёрный фон
+      const transparent = removeBlackBackgroundFromImage(source, 42, 28);
+      img.src = transparent;
+      img.classList.remove('hidden');
+      fb.classList.add('hidden');
+    }catch(err){
+      // если canvas не смог (CORS) — просто ставим как есть
+      img.src = LOGO_URL;
+      img.classList.remove('hidden');
+      fb.classList.add('hidden');
+    }
+  };
+  source.onerror = () => {
+    // файла нет — оставляем текст
+  };
+  source.src = LOGO_URL + '?v=' + Date.now();
 }
 
 function switchTab(name){
