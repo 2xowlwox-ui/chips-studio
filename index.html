@@ -11,89 +11,68 @@
     --accent2:#ff5c7a;
     --text:#fff;
     --muted:rgba(255,255,255,.55);
-    --glass-border:rgba(255,255,255,.28);
     --radius:28px;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-  html,body{
-    margin:0;padding:0;min-height:100vh;color:var(--text);
+  html,body{margin:0;padding:0;min-height:100vh;color:var(--text);
     font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,Inter,sans-serif;
-    overflow-x:hidden;
-  }
-  /* НОВЫЙ ФОН: холодный сине-фиолетовый космос, не как у v1racity */
+    overflow-x:hidden;}
+  /* чёрно-красная гамма */
   body{
     background:
-      radial-gradient(1200px 800px at 15% 10%, #1b2a6b 0%, transparent 55%),
-      radial-gradient(1000px 700px at 85% 20%, #3a1b6b 0%, transparent 55%),
-      radial-gradient(900px 700px at 50% 100%, #0e3a4a 0%, transparent 60%),
-      linear-gradient(160deg,#050814 0%,#0b1026 50%,#070510 100%);
+      radial-gradient(1100px 700px at 15% 10%, #4a0a14 0%, transparent 55%),
+      radial-gradient(900px 600px at 85% 20%, #2a0508 0%, transparent 55%),
+      radial-gradient(800px 700px at 50% 100%, #1a0204 0%, transparent 60%),
+      linear-gradient(160deg,#080203 0%,#120305 50%,#050001 100%);
     background-attachment:fixed;
   }
-  /* мягкие цветные пятна-пятна */
   body::before{
     content:"";position:fixed;inset:-10%;z-index:0;pointer-events:none;
     background:
-      radial-gradient(400px 400px at 20% 30%, rgba(80,120,255,.18), transparent 70%),
-      radial-gradient(500px 500px at 80% 70%, rgba(180,80,255,.14), transparent 70%),
-      radial-gradient(450px 450px at 60% 20%, rgba(0,200,220,.10), transparent 70%);
+      radial-gradient(420px 420px at 20% 30%, rgba(255,45,85,.18), transparent 70%),
+      radial-gradient(520px 520px at 80% 70%, rgba(200,20,50,.14), transparent 70%),
+      radial-gradient(460px 460px at 60% 20%, rgba(120,0,20,.12), transparent 70%);
     filter:blur(40px);
     animation:blobFloat 20s ease-in-out infinite alternate;
   }
-  @keyframes blobFloat{
-    from{transform:translate(0,0) scale(1);}
-    to{transform:translate(30px,-20px) scale(1.08);}
-  }
+  @keyframes blobFloat{from{transform:translate(0,0) scale(1);}to{transform:translate(30px,-20px) scale(1.08);}}
 
-  .app{position:relative;z-index:2;max-width:760px;margin:0 auto;padding:16px 16px 130px;}
+  .app{position:relative;z-index:2;max-width:640px;margin:0 auto;padding:16px 16px 40px;}
 
-  /* ======== НАСТОЯЩЕЕ ПРОЗРАЧНОЕ СТЕКЛО (без бликов) ======== */
+  /* прозрачное стекло без бликов */
   .glass{
-    position:relative;
-    border-radius:var(--radius);
-    background:rgba(255,255,255,.06);
+    position:relative;border-radius:var(--radius);
+    background:rgba(255,255,255,.05);
     backdrop-filter:blur(28px) saturate(180%);
     -webkit-backdrop-filter:blur(28px) saturate(180%);
-    border:1px solid rgba(255,255,255,.16);
-    box-shadow:
-      0 20px 50px rgba(0,0,0,.35),
-      inset 0 1px 0 rgba(255,255,255,.14);
+    border:1px solid rgba(255,255,255,.14);
+    box-shadow:0 20px 50px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.12);
     overflow:hidden;
   }
-  /* легкий внутренний градиент для глубины, БЕЗ блика */
   .glass::before{
     content:"";position:absolute;inset:0;pointer-events:none;
-    background:linear-gradient(180deg, rgba(255,255,255,.06) 0%, transparent 40%, rgba(0,0,0,.06) 100%);
+    background:linear-gradient(180deg, rgba(255,255,255,.05) 0%, transparent 40%, rgba(0,0,0,.06) 100%);
     border-radius:inherit;
   }
   .glass > *{position:relative;z-index:1;}
 
-  /* убраны .shine и все блики */
-
-  /* ======== ВЕРХНЯЯ ПАНЕЛЬ ======== */
-  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;}
   .brand{display:flex;align-items:center;gap:12px;cursor:pointer;}
-  .brand-logo{
-    height:52px;width:auto;max-width:180px;object-fit:contain;
-    filter:drop-shadow(0 6px 16px rgba(255,45,85,.45));
-  }
+  .brand-logo{height:52px;width:auto;max-width:180px;object-fit:contain;filter:drop-shadow(0 6px 16px rgba(255,45,85,.45));}
   .brand-fallback{
-    font-family:Impact,"Arial Black",sans-serif;
-    font-size:30px;letter-spacing:2px;line-height:1;
+    font-family:Impact,"Arial Black",sans-serif;font-size:30px;letter-spacing:2px;line-height:1;
     background:linear-gradient(180deg,#fff,#8a8a9a 45%,#fff 55%,#4a4a55);
     -webkit-background-clip:text;background-clip:text;color:transparent;
     text-shadow:0 0 24px rgba(255,45,85,.45);
   }
   .top-actions{display:flex;align-items:center;gap:8px;}
-
   .pill{
-    display:inline-flex;align-items:center;gap:7px;
-    padding:10px 16px;border-radius:999px;font-size:13px;font-weight:700;
-    cursor:pointer;user-select:none;color:#fff;
-    background:rgba(255,255,255,.07);
-    border:1px solid rgba(255,255,255,.18);
+    display:inline-flex;align-items:center;gap:7px;padding:10px 16px;border-radius:999px;
+    font-size:13px;font-weight:700;cursor:pointer;user-select:none;color:#fff;
+    background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);
     backdrop-filter:blur(20px) saturate(180%);
     -webkit-backdrop-filter:blur(20px) saturate(180%);
-    box-shadow:0 6px 18px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.12);
+    box-shadow:0 6px 18px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.12);
     transition:.18s transform,.18s background;
   }
   .pill:active{transform:scale(.96);}
@@ -102,23 +81,20 @@
     border-color:rgba(255,150,170,.7);
     box-shadow:0 8px 22px rgba(255,45,85,.45), inset 0 1px 0 rgba(255,255,255,.35);
   }
-  .pill.ghost{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.12);}
+  .pill.ghost{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.1);}
 
-  /* ======== ЗАГРУЗКА ======== */
-  .upload{padding:20px;text-align:center;margin-bottom:16px;}
+  .upload{padding:18px;text-align:center;margin-bottom:14px;}
   .upload h2{margin:0 0 6px;font-size:17px;font-weight:800;}
-  .upload p{margin:0 0 14px;color:var(--muted);font-size:12.5px;}
+  .upload p{margin:0 0 12px;color:var(--muted);font-size:12.5px;}
 
   .btn{
     display:inline-flex;align-items:center;justify-content:center;gap:8px;
     border-radius:999px;padding:12px 20px;font-size:13.5px;font-weight:800;cursor:pointer;
-    border:1px solid rgba(255,255,255,.22);color:#fff;
-    background:rgba(255,255,255,.08);
+    border:1px solid rgba(255,255,255,.2);color:#fff;background:rgba(255,255,255,.07);
     backdrop-filter:blur(16px);
     -webkit-backdrop-filter:blur(16px);
-    box-shadow:0 8px 22px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.15);
-    transition:.18s transform;
-    user-select:none;
+    box-shadow:0 8px 22px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.14);
+    transition:.18s transform;user-select:none;
   }
   .btn:active{transform:scale(.96);}
   .btn.primary{
@@ -130,34 +106,17 @@
   .btn.small{padding:9px 14px;font-size:12px;}
   .btn.block{width:100%;}
 
-  .tabs{display:flex;gap:8px;margin-bottom:16px;padding:5px;border-radius:999px;}
-  .tab{
-    flex:1;text-align:center;padding:10px 8px;border-radius:999px;
-    font-size:13px;font-weight:700;color:var(--muted);cursor:pointer;transition:.2s;
-  }
-  .tab.active{
-    color:#fff;
-    background:linear-gradient(160deg,var(--accent),#b8002e);
-    box-shadow:0 8px 20px rgba(255,45,85,.35), inset 0 1px 0 rgba(255,255,255,.3);
-  }
+  .tabs{display:flex;gap:8px;margin-bottom:14px;padding:5px;border-radius:999px;}
+  .tab{flex:1;text-align:center;padding:10px 8px;border-radius:999px;font-size:13px;font-weight:700;color:var(--muted);cursor:pointer;transition:.2s;}
+  .tab.active{color:#fff;background:linear-gradient(160deg,var(--accent),#b8002e);box-shadow:0 8px 20px rgba(255,45,85,.35), inset 0 1px 0 rgba(255,255,255,.3);}
 
-  .section{padding:18px;margin-bottom:14px;}
-  .section-title{
-    font-size:12px;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);
-    margin:0 0 12px;display:flex;align-items:center;justify-content:space-between;
-  }
+  .section{padding:16px;margin-bottom:14px;}
+  .section-title{font-size:12px;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);margin:0 0 12px;display:flex;align-items:center;justify-content:space-between;}
   .section-title span{color:var(--accent2);font-size:11px;}
 
   .presets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
-  .preset{
-    padding:11px 8px;border-radius:16px;text-align:center;font-size:12px;font-weight:800;cursor:pointer;
-    border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);transition:.2s;
-  }
-  .preset.active{
-    background:linear-gradient(160deg,rgba(255,45,85,.85),rgba(140,8,30,.85));
-    border-color:rgba(255,150,170,.6);
-    box-shadow:0 6px 18px rgba(255,45,85,.35);
-  }
+  .preset{padding:11px 8px;border-radius:16px;text-align:center;font-size:12px;font-weight:800;cursor:pointer;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);transition:.2s;}
+  .preset.active{background:linear-gradient(160deg,rgba(255,45,85,.85),rgba(140,8,30,.85));border-color:rgba(255,150,170,.6);box-shadow:0 6px 18px rgba(255,45,85,.35);}
   .preset small{display:block;font-weight:500;color:rgba(255,255,255,.55);font-size:9.5px;margin-top:2px;}
 
   .eq-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
@@ -184,157 +143,64 @@
 
   .field{margin-bottom:12px;}
   .field label{display:block;font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;}
-  .input{
-    width:100%;padding:12px 14px;border-radius:14px;
-    border:1px solid rgba(255,255,255,.16);
-    background:rgba(255,255,255,.05);color:#fff;font-size:14px;outline:none;
-    backdrop-filter:blur(10px);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.1);
-  }
+  .input{width:100%;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);color:#fff;font-size:14px;outline:none;backdrop-filter:blur(10px);box-shadow:inset 0 1px 0 rgba(255,255,255,.1);}
   .input::placeholder{color:rgba(255,255,255,.3);}
   .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
 
-  /* ======== ПЛЕЕР ======== */
-  .player-pad{
-    position:relative;border-radius:30px;overflow:hidden;padding:24px;
-    background:rgba(10,12,26,.35);
-    border:1px solid rgba(255,255,255,.14);
-    box-shadow:0 24px 70px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.12);
-    min-height:480px;display:flex;align-items:center;justify-content:center;
-    background-size:cover;background-position:center;
-  }
-  .player-pad::before{
-    content:"";position:absolute;inset:0;
-    background:radial-gradient(70% 60% at 50% 35%, rgba(255,255,255,.06), transparent 65%),
-               linear-gradient(180deg,rgba(0,0,0,.15),rgba(0,0,0,.5));
-    pointer-events:none;z-index:1;
-  }
-
+  /* ======== ЕДИНЫЙ ПЛЕЕР-КАРТОЧКА (как на фото 2, но с перемоткой и громкостью) ======== */
+  .player-wrap{margin-bottom:14px;}
   .player-card{
-    position:relative;z-index:2;width:100%;max-width:360px;padding:18px 16px 14px;
-    border-radius:30px;
-    background:rgba(255,255,255,.07);
+    width:100%;padding:16px 18px 14px;border-radius:30px;
+    background:rgba(255,255,255,.06);
     backdrop-filter:blur(30px) saturate(190%);
     -webkit-backdrop-filter:blur(30px) saturate(190%);
-    border:1px solid rgba(255,255,255,.2);
-    box-shadow:
-      0 30px 80px rgba(0,0,0,.55),
-      inset 0 1px 0 rgba(255,255,255,.18),
-      inset 0 -1px 0 rgba(255,255,255,.06);
-    animation:floatCard 7s ease-in-out infinite;
+    border:1px solid rgba(255,255,255,.18);
+    box-shadow:0 24px 60px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.16);
   }
-  @keyframes floatCard{0%,100%{transform:translateY(0);}50%{transform:translateY(-5px);}}
-
-  .pc-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
-  .pc-circle{
-    width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;
-    border:1px solid rgba(255,255,255,.22);
-    background:rgba(255,255,255,.08);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.15);
-    font-size:12px;color:#fff;cursor:pointer;
-  }
+  .pc-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+  .pc-circle{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.14);font-size:12px;color:#fff;}
   .pc-album{text-align:center;line-height:1.2;}
-  .pc-album small{display:block;font-size:8.5px;letter-spacing:1.4px;color:rgba(255,255,255,.55);text-transform:uppercase;}
-  .pc-album b{font-size:12px;letter-spacing:.6px;}
+  .pc-album small{display:block;font-size:8px;letter-spacing:1.4px;color:rgba(255,255,255,.55);text-transform:uppercase;}
+  .pc-album b{font-size:11.5px;letter-spacing:.5px;}
 
-  .pc-main{display:flex;gap:12px;align-items:center;margin:10px 0 8px;}
-  .pc-cover{
-    width:66px;height:66px;border-radius:16px;object-fit:cover;flex:none;
-    border:1px solid rgba(255,255,255,.35);
-    box-shadow:0 8px 24px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.3);
-    background:linear-gradient(135deg,#2a1030,#ff2d55);
-  }
+  .pc-main{display:flex;gap:12px;align-items:center;margin:8px 0 8px;}
+  .pc-cover{width:64px;height:64px;border-radius:16px;object-fit:cover;flex:none;border:1px solid rgba(255,255,255,.3);box-shadow:0 8px 22px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.3);background:linear-gradient(135deg,#2a1030,#ff2d55);}
   .pc-meta{flex:1;min-width:0;}
-  .pc-title{font-size:20px;font-weight:900;line-height:1.1;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 10px rgba(0,0,0,.45);}
+  .pc-title{font-size:19px;font-weight:900;line-height:1.1;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .pc-artist{font-size:11.5px;color:rgba(255,255,255,.82);display:flex;align-items:center;gap:5px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .pc-verified{width:13px;height:13px;border-radius:50%;background:var(--accent);display:inline-flex;align-items:center;justify-content:center;font-size:8px;color:#fff;flex:none;box-shadow:0 0 10px var(--accent);}
-  .chips-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;}
-  .chip{
-    font-size:9.5px;padding:4px 9px;border-radius:999px;
-    background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);
-    color:rgba(255,255,255,.92);backdrop-filter:blur(8px);white-space:nowrap;
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.15);
-  }
+  .chips-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px;}
+  .chip{font-size:9px;padding:4px 8px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.92);white-space:nowrap;box-shadow:inset 0 1px 0 rgba(255,255,255,.14);}
   .chip.accent{background:rgba(255,45,85,.35);border-color:rgba(255,150,170,.6);}
 
-  .pc-actions{display:flex;gap:8px;margin:10px 0 8px;}
-  .pc-act{
-    width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;
-    border:1px solid rgba(255,255,255,.2);
-    background:rgba(255,255,255,.07);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.15);
-    font-size:13px;cursor:pointer;
-  }
-
-  .wave-wrap{margin:8px 0 4px;}
-  .wave{
-    height:42px;display:flex;align-items:center;gap:2px;
-    position:relative;user-select:none;touch-action:none;cursor:pointer;
-    padding:0 2px;
-  }
-  .wave .bar{
-    display:block;flex:1;min-width:2px;border-radius:2px;
-    background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,.3));
-    height:10%;opacity:.5;
-    transition:height .08s linear, background .15s linear, opacity .15s linear, box-shadow .15s;
-  }
+  /* ВОЛНА + ручная перемотка */
+  .wave-wrap{margin:10px 0 2px;}
+  .wave{height:42px;display:flex;align-items:center;gap:2px;position:relative;user-select:none;touch-action:none;cursor:pointer;padding:0 2px;}
+  .wave .bar{display:block;flex:1;min-width:2px;border-radius:2px;background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,.3));height:10%;opacity:.5;transition:height .08s linear, background .15s linear, opacity .15s linear, box-shadow .15s;}
   .wave .bar.played{background:linear-gradient(180deg,#fff,var(--accent));opacity:1;box-shadow:0 0 8px var(--accent);}
   .wave .bar.current{opacity:1;box-shadow:0 0 14px var(--accent),0 0 3px #fff;}
   .wave.playing .bar.current{animation:curPulse .42s ease-in-out infinite alternate;}
   @keyframes curPulse{from{transform:scaleY(.85);}to{transform:scaleY(1.12);}}
-  .wave-thumb{
-    position:absolute;top:50%;left:0%;width:20px;height:20px;border-radius:50%;
-    transform:translate(-50%,-50%);
-    background:radial-gradient(circle at 35% 30%,#fff,#d7d7e0 45%,#8a8a96);
-    border:1px solid rgba(255,255,255,.85);
-    box-shadow:0 4px 12px rgba(0,0,0,.55), 0 0 12px var(--accent);
-    pointer-events:none;z-index:5;
-  }
-  .times{display:flex;justify-content:space-between;font-size:9.5px;color:rgba(255,255,255,.72);font-variant-numeric:tabular-nums;margin:2px 2px 8px;}
+  .wave-thumb{position:absolute;top:50%;left:0%;width:20px;height:20px;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle at 35% 30%,#fff,#d7d7e0 45%,#8a8a96);border:1px solid rgba(255,255,255,.85);box-shadow:0 4px 12px rgba(0,0,0,.55), 0 0 12px var(--accent);pointer-events:none;z-index:5;}
+  .times{display:flex;justify-content:space-between;font-size:9.5px;color:rgba(255,255,255,.72);font-variant-numeric:tabular-nums;margin:2px 2px 6px;}
 
-  .controls{display:flex;align-items:center;justify-content:space-between;margin:4px 0 8px;}
-  .ctrl{
-    width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;
-    background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);cursor:pointer;color:#fff;font-size:14px;
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.15);transition:.15s;
-  }
+  .controls{display:flex;align-items:center;justify-content:space-between;margin:4px 0 10px;}
+  .ctrl{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);cursor:pointer;color:#fff;font-size:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.14);transition:.15s;}
   .ctrl:active{transform:scale(.92);}
-  .ctrl.play{
-    width:54px;height:54px;font-size:19px;
-    background:radial-gradient(circle at 35% 25%,#fff,#e9e9f0 55%,#a0a0aa);
-    color:#111;border:1px solid #fff;
-    box-shadow:0 10px 26px rgba(0,0,0,.55), 0 0 22px rgba(255,255,255,.35), inset 0 2px 0 #fff;
-  }
-  .pc-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;color:rgba(255,255,255,.82);}
+  .ctrl.play{width:54px;height:54px;font-size:19px;background:radial-gradient(circle at 35% 25%,#fff,#e9e9f0 55%,#a0a0aa);color:#111;border:1px solid #fff;box-shadow:0 10px 26px rgba(0,0,0,.55), 0 0 22px rgba(255,255,255,.35), inset 0 2px 0 #fff;}
+
+  /* нижняя строка: громкость + инфо */
+  .pc-bottom{display:flex;align-items:center;gap:10px;}
+  .vol-ico{font-size:14px;color:rgba(255,255,255,.8);flex:none;width:20px;text-align:center;}
   .vol{display:flex;align-items:center;gap:6px;flex:1;}
   .vol input{height:4px;}
+  .vol-val{font-size:10.5px;color:var(--muted);width:34px;text-align:right;font-variant-numeric:tabular-nums;flex:none;}
 
-  .watermark{
-    position:absolute;z-index:5;height:30px;max-width:140px;object-fit:contain;opacity:.92;
-    filter:drop-shadow(0 2px 10px rgba(0,0,0,.75));pointer-events:none;
-    right:14px;bottom:12px;
-  }
+  .watermark{position:absolute;z-index:5;height:30px;max-width:140px;object-fit:contain;opacity:.92;filter:drop-shadow(0 2px 10px rgba(0,0,0,.75));pointer-events:none;right:14px;bottom:12px;}
   .watermark.hidden{display:none;}
 
-  .dock{
-    position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:50;
-    width:calc(100% - 28px);max-width:460px;
-    padding:10px 12px;display:flex;align-items:center;gap:10px;border-radius:999px;
-  }
-  .dock .mini-cover{width:40px;height:40px;border-radius:50%;object-fit:cover;border:1px solid rgba(255,255,255,.3);background:#222;flex:none;box-shadow:0 0 14px rgba(255,45,85,.4);}
-  .dock .mini-info{flex:1;min-width:0;}
-  .dock .mini-title{font-size:12.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .dock .mini-sub{font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .dock .mini-btn{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,var(--accent2),#9e0c1a);border:1px solid rgba(255,255,255,.3);cursor:pointer;font-size:14px;box-shadow:0 6px 18px rgba(255,45,85,.45);flex:none;}
-
   .hidden{display:none !important;}
-  .toast{
-    position:fixed;left:50%;bottom:92px;transform:translateX(-50%) translateY(20px);
-    padding:11px 18px;border-radius:999px;font-size:12.5px;font-weight:700;
-    background:rgba(15,18,32,.92);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(16px);
-    color:#fff;opacity:0;pointer-events:none;transition:.25s;z-index:200;
-    box-shadow:0 12px 30px rgba(0,0,0,.5);
-  }
+  .toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%) translateY(20px);padding:11px 18px;border-radius:999px;font-size:12.5px;font-weight:700;background:rgba(20,8,12,.92);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(16px);color:#fff;opacity:0;pointer-events:none;transition:.25s;z-index:200;box-shadow:0 12px 30px rgba(0,0,0,.5);}
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
   .file-hint{font-size:11px;color:var(--muted);margin-top:8px;text-align:center;}
   audio{display:none;}
@@ -343,7 +209,6 @@
 <body>
 <div class="app">
 
-  <!-- ВЕРХ -->
   <div class="topbar">
     <div class="brand">
       <img id="brandLogo" class="brand-logo hidden" alt="logo">
@@ -356,7 +221,6 @@
     <input type="file" id="logoInput" accept="image/*" class="hidden">
   </div>
 
-  <!-- ЗАГРУЗКА -->
   <div class="upload glass">
     <h2>Загрузи свой трек</h2>
     <p>MP3 / WAV / OGG / M4A — обработка и волна в браузере</p>
@@ -365,13 +229,11 @@
     <div class="file-hint" id="fileHint">Файл ещё не выбран</div>
   </div>
 
-  <!-- Вкладки: только Студия и Экспорт -->
   <div class="tabs glass">
     <div class="tab active" data-tab="studio" onclick="switchTab('studio')">Студия</div>
     <div class="tab" data-tab="export" onclick="switchTab('export')">Экспорт</div>
   </div>
 
-  <!-- СТУДИЯ -->
   <div id="tab-studio">
     <div class="section glass">
       <div class="section-title">Шаблоны звука <span>FX</span></div>
@@ -399,13 +261,13 @@
         <input type="range" id="bass" min="-12" max="18" step="1" value="0">
       </div>
       <div class="fx-item">
-        <div class="fx-top"><span>Громкость</span><b id="gainVal">0 dB</b></div>
+        <div class="fx-top"><span>Громкость эффекта</span><b id="gainVal">0 dB</b></div>
         <input type="range" id="gain" min="-12" max="12" step="1" value="0">
       </div>
     </div>
 
-    <!-- ПЛЕЕР -->
-    <div class="player-pad" id="previewStage">
+    <!-- ЕДИНЫЙ ПЛЕЕР -->
+    <div class="player-wrap">
       <div class="player-card" id="songCard">
         <div class="pc-top">
           <div class="pc-circle">⌄</div>
@@ -427,10 +289,6 @@
             </div>
           </div>
         </div>
-        <div class="pc-actions">
-          <div class="pc-act">＋</div>
-          <div class="pc-act">♡</div>
-        </div>
         <div class="wave-wrap">
           <div class="wave" id="wave"></div>
           <div class="times"><span id="curTime">0:00</span><span id="durTime">0:00</span></div>
@@ -441,48 +299,31 @@
           <div class="ctrl" onclick="seekBy(5)">⏭</div>
         </div>
         <div class="pc-bottom">
-          <span>🔊</span>
+          <span class="vol-ico">🔊</span>
           <div class="vol"><input type="range" id="volCard" min="0" max="1" step="0.01" value="0.9"></div>
-          <span>💬</span><span>☰</span>
+          <span class="vol-val" id="volVal">90%</span>
         </div>
       </div>
       <img id="watermarkImg" class="watermark hidden" alt="watermark">
     </div>
   </div>
 
-  <!-- ЭКСПОРТ (ТОЛЬКО МУЗЫКА, с тегами) -->
   <div id="tab-export" class="hidden">
     <div class="section glass">
       <div class="section-title">Данные трека (для тегов)</div>
-      <div class="field">
-        <label>Название</label>
-        <input class="input" id="inTitle" value="" placeholder="Название песни">
-      </div>
-      <div class="field">
-        <label>Автор / Исполнитель</label>
-        <input class="input" id="inArtist" value="" placeholder="Исполнитель">
-      </div>
+      <div class="field"><label>Название</label><input class="input" id="inTitle" value="" placeholder="Название песни"></div>
+      <div class="field"><label>Автор / Исполнитель</label><input class="input" id="inArtist" value="" placeholder="Исполнитель"></div>
       <div class="row2">
-        <div class="field">
-          <label>Альбом</label>
-          <input class="input" id="inAlbum" value="" placeholder="Альбом">
-        </div>
-        <div class="field">
-          <label>Жанр</label>
-          <input class="input" id="inGenre" value="" placeholder="PHONK">
-        </div>
+        <div class="field"><label>Альбом</label><input class="input" id="inAlbum" value="" placeholder="Альбом"></div>
+        <div class="field"><label>Жанр</label><input class="input" id="inGenre" value="" placeholder="PHONK"></div>
       </div>
     </div>
-
     <div class="section glass">
       <div class="section-title">Экспорт музыки</div>
-      <p style="font-size:12.5px;color:var(--muted);line-height:1.5;margin:0 0 14px">
-        Сохраняется обработанный трек с эффектами (скорость, реверб, бас, EQ) и тегами ID3: название, исполнитель, альбом, жанр.
-      </p>
-      <button class="btn primary block" style="margin-bottom:10px" onclick="exportAudio()">🎵 Скачать MP3 (с тегами)</button>
+      <p style="font-size:12.5px;color:var(--muted);line-height:1.5;margin:0 0 14px">Сохраняется обработанный трек с эффектами и тегами: название, исполнитель, альбом, жанр.</p>
+      <button class="btn primary block" style="margin-bottom:10px" onclick="exportAudio()">🎵 Скачать WAV (с тегами)</button>
       <div class="file-hint" id="exportHint"></div>
     </div>
-
     <div class="section glass">
       <div class="section-title">Параметры</div>
       <div id="summary" style="font-size:12.5px;line-height:1.7;color:#dcdce6"></div>
@@ -491,37 +332,20 @@
 
 </div>
 
-<!-- ДОК -->
-<div class="dock glass">
-  <img id="dockCover" class="mini-cover" alt="cover">
-  <div class="mini-info">
-    <div class="mini-title" id="dockTitle">Трек не загружен</div>
-    <div class="mini-sub" id="dockSub">Выбери аудиофайл</div>
-  </div>
-  <div class="mini-btn" onclick="togglePlay()">▶</div>
-</div>
-
 <div class="toast" id="toast"></div>
 <audio id="audio" crossorigin="anonymous"></audio>
 
 <script>
-/* ============================================================
-   CHIPS Music Studio
-   ============================================================ */
 const LOGO_URL = "logo.png";
-
 const tg = window.Telegram?.WebApp;
 if (tg) { tg.ready(); tg.expand(); }
 
 const $ = id => document.getElementById(id);
 const audio = $('audio');
 
-let audioBuffer = null;
-let audioCtx = null;
-let sourceNode = null, gainNode = null, bassNode = null, eqNodes = [], reverbNode = null, dryNode = null, wetNode = null;
-let isPlaying = false;
-let currentObjectUrl = null;
-let peaks = [];
+let audioBuffer = null, audioCtx = null;
+let sourceNode=null, gainNode=null, bassNode=null, eqNodes=[], reverbNode=null, dryNode=null, wetNode=null;
+let isPlaying = false, currentObjectUrl = null, peaks = [];
 const WAVE_BARS = 64;
 
 const EQ_BANDS = [
@@ -544,42 +368,30 @@ const PRESETS = [
 ];
 let activePreset = 'normal';
 
-/* ---------- Часы ---------- */
 function updateClock(){
   const d = new Date();
-  const hh = String(d.getHours()).padStart(2,'0');
-  const mm = String(d.getMinutes()).padStart(2,'0');
-  $('clockPill').textContent = hh+':'+mm;
+  $('clockPill').textContent = String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
 }
 setInterval(updateClock, 30000);
 
-/* ---------- Реальные пики ---------- */
 function computePeaks(buffer, bars = WAVE_BARS){
   const out = new Array(bars).fill(0);
-  const chCount = buffer.numberOfChannels;
-  const len = buffer.length;
-  const step = Math.floor(len / bars);
+  const chCount = buffer.numberOfChannels, len = buffer.length, step = Math.floor(len/bars);
   if(step < 1) return out;
-  const chans = [];
-  for(let c=0;c<chCount;c++) chans.push(buffer.getChannelData(c));
+  const chans = []; for(let c=0;c<chCount;c++) chans.push(buffer.getChannelData(c));
   let maxPeak = 0;
   for(let b=0;b<bars;b++){
-    const start = b*step;
-    const end = Math.min(len, start+step);
+    const start = b*step, end = Math.min(len, start+step);
     let peak = 0;
-    const sampleStep = Math.max(1, Math.floor((end-start)/400));
+    const ss = Math.max(1, Math.floor((end-start)/400));
     for(let c=0;c<chCount;c++){
       const data = chans[c];
-      for(let i=start;i<end;i+=sampleStep){
-        const v = Math.abs(data[i]);
-        if(v > peak) peak = v;
-      }
+      for(let i=start;i<end;i+=ss){ const v=Math.abs(data[i]); if(v>peak) peak=v; }
     }
-    out[b] = peak;
-    if(peak > maxPeak) maxPeak = peak;
+    out[b]=peak; if(peak>maxPeak) maxPeak=peak;
   }
-  if(maxPeak > 0) for(let b=0;b<bars;b++) out[b] = Math.min(1, out[b]/maxPeak);
-  for(let b=0;b<bars;b++) out[b] = Math.pow(out[b], 0.7);
+  if(maxPeak>0) for(let b=0;b<bars;b++) out[b]=Math.min(1,out[b]/maxPeak);
+  for(let b=0;b<bars;b++) out[b]=Math.pow(out[b],0.7);
   return out;
 }
 
@@ -596,96 +408,51 @@ function buildWave(){
 }
 
 function updateWaveProgress(){
-  const wave = $('wave');
-  const bars = wave.querySelectorAll('.bar');
-  const dur = audio.duration || 0;
-  const cur = audio.currentTime || 0;
+  const wave = $('wave'), bars = wave.querySelectorAll('.bar');
+  const dur = audio.duration || 0, cur = audio.currentTime || 0;
   const pct = dur ? cur/dur : 0;
-  const idx = Math.floor(pct * bars.length);
-  bars.forEach((b,i)=>{
-    b.classList.toggle('played', i < idx);
-    b.classList.toggle('current', i === idx && isPlaying);
-  });
-  const thumb = $('waveThumb');
-  if(thumb) thumb.style.left = (pct*100)+'%';
+  const idx = Math.floor(pct*bars.length);
+  bars.forEach((b,i)=>{ b.classList.toggle('played', i<idx); b.classList.toggle('current', i===idx && isPlaying); });
+  const thumb = $('waveThumb'); if(thumb) thumb.style.left = (pct*100)+'%';
 }
 
-/* ---------- Пресеты и EQ ---------- */
 function buildPresets(){
   const wrap = $('presets');
-  wrap.innerHTML = PRESETS.map(p => `
-    <div class="preset ${p.id===activePreset?'active':''}" data-id="${p.id}">
-      ${p.name}<small>${p.sub}</small>
-    </div>
-  `).join('');
+  wrap.innerHTML = PRESETS.map(p => `<div class="preset ${p.id===activePreset?'active':''}" data-id="${p.id}">${p.name}<small>${p.sub}</small></div>`).join('');
   wrap.querySelectorAll('.preset').forEach(el => el.onclick = () => applyPreset(el.dataset.id));
 }
 
 function buildEQ(){
   const wrap = $('eqContainer');
-  wrap.innerHTML = EQ_BANDS.map((b,i) => `
-    <div class="eq-row">
-      <label>${b.label}</label>
-      <input type="range" min="-12" max="12" step="1" value="0" data-i="${i}" id="eq${i}">
-      <output id="eqOut${i}">0 dB</output>
-    </div>
-  `).join('');
-  wrap.querySelectorAll('input[type=range]').forEach(inp => {
-    inp.oninput = () => {
-      const i = +inp.dataset.i;
-      eqValues[i] = +inp.value;
-      $('eqOut'+i).textContent = (+inp.value>0?'+':'')+inp.value+' dB';
-      applyLiveParams();
-    };
+  wrap.innerHTML = EQ_BANDS.map((b,i)=>`<div class="eq-row"><label>${b.label}</label><input type="range" min="-12" max="12" step="1" value="0" data-i="${i}" id="eq${i}"><output id="eqOut${i}">0 dB</output></div>`).join('');
+  wrap.querySelectorAll('input[type=range]').forEach(inp=>{
+    inp.oninput=()=>{ const i=+inp.dataset.i; eqValues[i]=+inp.value; $('eqOut'+i).textContent=(+inp.value>0?'+':'')+inp.value+' dB'; applyLiveParams(); };
   });
 }
 
 function buildSummary(){
   const p = PRESETS.find(x=>x.id===activePreset);
-  $('summary').innerHTML = `
-    Шаблон: <b>${p.name}</b><br>
-    Speed: <b>${(+$('speed').value).toFixed(2)}x</b><br>
-    Reverb: <b>${$('reverb').value}%</b><br>
-    Bass: <b>${$('bass').value} dB</b><br>
-    Gain: <b>${$('gain').value} dB</b><br>
-    Волна: <b>${peaks.length ? 'реальные пики' : '—'}</b>
-  `;
+  $('summary').innerHTML = `Шаблон: <b>${p.name}</b><br>Speed: <b>${(+$('speed').value).toFixed(2)}x</b><br>Reverb: <b>${$('reverb').value}%</b><br>Bass: <b>${$('bass').value} dB</b><br>Gain: <b>${$('gain').value} dB</b><br>Волна: <b>${peaks.length?'реальные пики':'—'}</b>`;
 }
 
-/* ---------- Логотип ---------- */
 function setupLogo(){
-  const img = $('brandLogo');
-  const fb = $('brandFallback');
-  const wm = $('watermarkImg');
-
-  const saved = localStorage.getItem('chips_logo_data');
-  if(saved){
-    img.src = saved; img.classList.remove('hidden'); fb.classList.add('hidden');
-    wm.src = saved; wm.classList.remove('hidden');
-    return;
-  }
-  const test = new Image();
-  test.onload = () => {
-    img.src = LOGO_URL; img.classList.remove('hidden'); fb.classList.add('hidden');
-    wm.src = LOGO_URL; wm.classList.remove('hidden');
-  };
-  test.onerror = () => {};
-  test.src = LOGO_URL;
+  const img=$('brandLogo'), fb=$('brandFallback'), wm=$('watermarkImg');
+  const saved=localStorage.getItem('chips_logo_data');
+  if(saved){ img.src=saved; img.classList.remove('hidden'); fb.classList.add('hidden'); wm.src=saved; wm.classList.remove('hidden'); return; }
+  const test=new Image();
+  test.onload=()=>{ img.src=LOGO_URL; img.classList.remove('hidden'); fb.classList.add('hidden'); wm.src=LOGO_URL; wm.classList.remove('hidden'); };
+  test.src=LOGO_URL;
 }
 
-/* ---------- Вкладки ---------- */
 function switchTab(name){
-  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab===name));
-  ['studio','export'].forEach(n => $('tab-'+n).classList.toggle('hidden', n!==name));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active', t.dataset.tab===name));
+  ['studio','export'].forEach(n=>$('tab-'+n).classList.toggle('hidden', n!==name));
   if(name==='export') buildSummary();
 }
 
-/* ---------- Загрузка аудио ---------- */
 $('audioInput').addEventListener('change', async e => {
-  const file = e.target.files[0];
-  if(!file) return;
+  const file = e.target.files[0]; if(!file) return;
   $('fileHint').textContent = 'Загружается: '+file.name;
-
   if(currentObjectUrl) URL.revokeObjectURL(currentObjectUrl);
   currentObjectUrl = URL.createObjectURL(file);
   audio.src = currentObjectUrl;
@@ -698,52 +465,33 @@ $('audioInput').addEventListener('change', async e => {
 
   peaks = computePeaks(audioBuffer, WAVE_BARS);
   buildWave();
-
   const baseName = file.name.replace(/\.[^.]+$/,'');
   if(!$('inTitle').value.trim()) $('inTitle').value = baseName;
   updateMetaUI();
-
   $('fileHint').textContent = `✓ Загружено: ${file.name} (${(file.size/1024/1024).toFixed(2)} МБ)`;
-  toast('Аудио загружено, волна построена');
+  toast('Аудио загружено');
   setupPlayback();
   buildSummary();
 });
 
-/* ---------- Живой граф ---------- */
 function ensureAudioContext(){
   if(!audioCtx){
     const AC = window.AudioContext || window.webkitAudioContext;
     audioCtx = new AC();
     gainNode = audioCtx.createGain();
-    bassNode = audioCtx.createBiquadFilter();
-    bassNode.type = 'lowshelf'; bassNode.frequency.value = 120;
-    eqNodes = EQ_BANDS.map(b => {
-      const f = audioCtx.createBiquadFilter();
-      f.type = b.type; f.frequency.value = b.freq; f.Q.value = 1;
-      return f;
-    });
-    reverbNode = audioCtx.createConvolver();
-    reverbNode.buffer = makeReverbImpulse(audioCtx, 2.2, 2.5);
-    dryNode = audioCtx.createGain(); dryNode.gain.value = 1;
-    wetNode = audioCtx.createGain(); wetNode.gain.value = 0;
-
-    let prev = bassNode;
-    eqNodes.forEach(n => { prev.connect(n); prev = n; });
-    prev.connect(dryNode);
-    prev.connect(reverbNode);
-    reverbNode.connect(wetNode);
-    dryNode.connect(gainNode);
-    wetNode.connect(gainNode);
-    gainNode.connect(audioCtx.destination);
+    bassNode = audioCtx.createBiquadFilter(); bassNode.type='lowshelf'; bassNode.frequency.value=120;
+    eqNodes = EQ_BANDS.map(b=>{ const f=audioCtx.createBiquadFilter(); f.type=b.type; f.frequency.value=b.freq; f.Q.value=1; return f; });
+    reverbNode = audioCtx.createConvolver(); reverbNode.buffer = makeReverbImpulse(audioCtx, 2.2, 2.5);
+    dryNode = audioCtx.createGain(); dryNode.gain.value=1;
+    wetNode = audioCtx.createGain(); wetNode.gain.value=0;
+    let prev = bassNode; eqNodes.forEach(n=>{ prev.connect(n); prev=n; });
+    prev.connect(dryNode); prev.connect(reverbNode); reverbNode.connect(wetNode);
+    dryNode.connect(gainNode); wetNode.connect(gainNode); gainNode.connect(audioCtx.destination);
   }
 }
 function makeReverbImpulse(ctx, seconds, decay){
-  const rate = ctx.sampleRate, len = rate*seconds;
-  const buf = ctx.createBuffer(2, len, rate);
-  for(let ch=0; ch<2; ch++){
-    const data = buf.getChannelData(ch);
-    for(let i=0;i<len;i++) data[i] = (Math.random()*2-1)*Math.pow(1-i/len, decay);
-  }
+  const rate=ctx.sampleRate, len=rate*seconds, buf=ctx.createBuffer(2,len,rate);
+  for(let ch=0;ch<2;ch++){ const d=buf.getChannelData(ch); for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,decay); }
   return buf;
 }
 function setupPlayback(){
@@ -756,311 +504,167 @@ function setupPlayback(){
 function applyLiveParams(){
   if(!audioCtx) return;
   audio.playbackRate = +$('speed').value;
-  audio.preservesPitch = false;
-  audio.mozPreservesPitch = false;
-  audio.webkitPreservesPitch = false;
-
+  audio.preservesPitch=false; audio.mozPreservesPitch=false; audio.webkitPreservesPitch=false;
   bassNode.gain.setTargetAtTime(+$('bass').value, audioCtx.currentTime, 0.03);
   eqNodes.forEach((n,i)=> n.gain.setTargetAtTime(eqValues[i], audioCtx.currentTime, 0.03));
-
   const rev = +$('reverb').value/100;
   wetNode.gain.setTargetAtTime(rev, audioCtx.currentTime, 0.05);
-  dryNode.gain.setTargetAtTime(1 - rev*0.45, audioCtx.currentTime, 0.05);
-  gainNode.gain.setTargetAtTime(Math.pow(10, (+$('gain').value)/20), audioCtx.currentTime, 0.03);
-
-  $('speedVal').textContent = (+$('speed').value).toFixed(2)+'x';
-  $('reverbVal').textContent = $('reverb').value+'%';
-  $('bassVal').textContent = (+$('bass').value>0?'+':'')+$('bass').value+' dB';
-  $('gainVal').textContent = (+$('gain').value>0?'+':'')+$('gain').value+' dB';
-
-  const p = PRESETS.find(x=>x.id===activePreset);
-  $('cardEffect').textContent = p.name.toUpperCase();
+  dryNode.gain.setTargetAtTime(1-rev*0.45, audioCtx.currentTime, 0.05);
+  gainNode.gain.setTargetAtTime(Math.pow(10,(+$('gain').value)/20), audioCtx.currentTime, 0.03);
+  $('speedVal').textContent=(+$('speed').value).toFixed(2)+'x';
+  $('reverbVal').textContent=$('reverb').value+'%';
+  $('bassVal').textContent=(+$('bass').value>0?'+':'')+$('bass').value+' dB';
+  $('gainVal').textContent=(+$('gain').value>0?'+':'')+$('gain').value+' dB';
+  const p=PRESETS.find(x=>x.id===activePreset); $('cardEffect').textContent=p.name.toUpperCase();
 }
 function applyPreset(id){
-  const p = PRESETS.find(x=>x.id===id); if(!p) return;
-  activePreset = id;
-  $('speed').value = p.speed; $('reverb').value = p.reverb;
-  $('bass').value = p.bass; $('gain').value = p.gain;
-  eqValues = p.eq.slice();
+  const p=PRESETS.find(x=>x.id===id); if(!p) return;
+  activePreset=id;
+  $('speed').value=p.speed; $('reverb').value=p.reverb; $('bass').value=p.bass; $('gain').value=p.gain;
+  eqValues=p.eq.slice();
   eqValues.forEach((v,i)=>{ $('eq'+i).value=v; $('eqOut'+i).textContent=(v>0?'+':'')+v+' dB'; });
   document.querySelectorAll('#presets .preset').forEach(el=>el.classList.toggle('active', el.dataset.id===id));
   applyLiveParams(); buildSummary(); toast('Шаблон: '+p.name);
 }
 function resetEQ(){
-  eqValues = new Array(EQ_BANDS.length).fill(0);
+  eqValues=new Array(EQ_BANDS.length).fill(0);
   eqValues.forEach((v,i)=>{ $('eq'+i).value=0; $('eqOut'+i).textContent='0 dB'; });
   applyLiveParams(); toast('EQ сброшен');
 }
-['speed','reverb','bass','gain'].forEach(id=>{
-  $(id).addEventListener('input', ()=>{ applyLiveParams(); buildSummary(); });
-});
+['speed','reverb','bass','gain'].forEach(id=> $(id).addEventListener('input', ()=>{ applyLiveParams(); buildSummary(); }));
 
-/* ---------- Плеер ---------- */
 function togglePlay(){
   if(!audio.src){ toast('Сначала загрузи аудио'); return; }
   if(audio.paused){ audioCtx?.resume(); audio.play(); } else audio.pause();
 }
-function seekBy(sec){
-  if(!audio.src) return;
-  audio.currentTime = Math.max(0, Math.min(audio.duration||0, audio.currentTime+sec));
-}
+function seekBy(sec){ if(!audio.src) return; audio.currentTime=Math.max(0,Math.min(audio.duration||0, audio.currentTime+sec)); }
 audio.addEventListener('play', ()=>{ isPlaying=true; updatePlayUI(); updateWaveProgress(); });
 audio.addEventListener('pause', ()=>{ isPlaying=false; updatePlayUI(); updateWaveProgress(); });
 audio.addEventListener('timeupdate', ()=>{ updateProgress(); updateWaveProgress(); });
 audio.addEventListener('loadedmetadata', updateProgress);
 audio.addEventListener('ended', ()=>{ isPlaying=false; updatePlayUI(); updateWaveProgress(); });
-$('volCard').addEventListener('input', e=>{ audio.volume = +e.target.value; });
 
 function updatePlayUI(){
   $('playBtnCard').textContent = isPlaying ? '⏸' : '▶';
-  document.querySelector('.dock .mini-btn').textContent = isPlaying ? '⏸' : '▶';
   $('wave').classList.toggle('playing', isPlaying);
 }
-function fmt(t){
-  if(!isFinite(t)) return '0:00';
-  const m = Math.floor(t/60), s = Math.floor(t%60);
-  return m+':'+(s<10?'0':'')+s;
-}
+function fmt(t){ if(!isFinite(t)) return '0:00'; const m=Math.floor(t/60), s=Math.floor(t%60); return m+':'+(s<10?'0':'')+s; }
 function updateProgress(){
-  const cur = audio.currentTime || 0, dur = audio.duration || 0;
-  $('curTime').textContent = fmt(cur);
-  $('durTime').textContent = fmt(dur);
+  $('curTime').textContent = fmt(audio.currentTime||0);
+  $('durTime').textContent = fmt(audio.duration||0);
 }
 
-/* ---------- Перемотка по волне ---------- */
+/* ручная перемотка по волне */
 (function setupScrub(){
-  const wave = $('wave');
-  let dragging = false;
-  function pctFromEvent(e){
-    const rect = wave.getBoundingClientRect();
-    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-    return Math.max(0, Math.min(1, (clientX - rect.left)/rect.width));
-  }
-  function seekToPct(pct){
-    if(!audio.duration || !isFinite(audio.duration)) return;
-    audio.currentTime = pct * audio.duration;
-    $('curTime').textContent = fmt(audio.currentTime);
-    updateWaveProgress();
-  }
-  function down(e){
-    if(!audio.src) return;
-    dragging = true;
-    wave.setPointerCapture?.(e.pointerId);
-    seekToPct(pctFromEvent(e));
-    e.preventDefault();
-  }
-  function move(e){
-    if(!dragging) return;
-    seekToPct(pctFromEvent(e));
-    e.preventDefault();
-  }
-  function up(){ dragging = false; }
-  wave.addEventListener('pointerdown', down);
-  wave.addEventListener('pointermove', move);
-  wave.addEventListener('pointerup', up);
-  wave.addEventListener('pointercancel', up);
-  wave.addEventListener('touchstart', down, {passive:false});
-  wave.addEventListener('touchmove', move, {passive:false});
-  wave.addEventListener('touchend', up, {passive:false});
+  const wave=$('wave'); let dragging=false;
+  function pctFromEvent(e){ const rect=wave.getBoundingClientRect(); const cx=e.touches?e.touches[0].clientX:e.clientX; return Math.max(0,Math.min(1,(cx-rect.left)/rect.width)); }
+  function seekToPct(pct){ if(!audio.duration||!isFinite(audio.duration)) return; audio.currentTime=pct*audio.duration; $('curTime').textContent=fmt(audio.currentTime); updateWaveProgress(); }
+  function down(e){ if(!audio.src) return; dragging=true; wave.setPointerCapture?.(e.pointerId); seekToPct(pctFromEvent(e)); e.preventDefault(); }
+  function move(e){ if(!dragging) return; seekToPct(pctFromEvent(e)); e.preventDefault(); }
+  function up(){ dragging=false; }
+  wave.addEventListener('pointerdown', down); wave.addEventListener('pointermove', move); wave.addEventListener('pointerup', up); wave.addEventListener('pointercancel', up);
+  wave.addEventListener('touchstart', down, {passive:false}); wave.addEventListener('touchmove', move, {passive:false}); wave.addEventListener('touchend', up, {passive:false});
 })();
 
-/* ---------- Метаданные ---------- */
+/* громкость */
+$('volCard').addEventListener('input', e=>{
+  audio.volume = +e.target.value;
+  $('volVal').textContent = Math.round(e.target.value*100)+'%';
+});
+
 function updateMetaUI(){
   $('cardTitle').textContent = $('inTitle').value || 'БЕЗ НАЗВАНИЯ';
   $('cardArtist').textContent = $('inArtist').value || 'ИСПОЛНИТЕЛЬ';
   $('cardAlbum').textContent = $('inAlbum').value || 'ALBUM';
   $('cardGenre').textContent = $('inGenre').value || 'GENRE';
-  $('dockTitle').textContent = $('inTitle').value || 'Трек не загружен';
-  $('dockSub').textContent = $('inArtist').value || 'Выбери аудиофайл';
 }
 ['inTitle','inArtist','inAlbum','inGenre'].forEach(id=> $(id).addEventListener('input', updateMetaUI));
 
-$('coverInput')?.addEventListener('change', e=>{
-  const f = e.target.files[0]; if(!f) return;
-  const url = URL.createObjectURL(f);
-  $('cardCover').src = url; $('dockCover').src = url;
-});
-$('bgInput')?.addEventListener('change', e=>{
-  const f = e.target.files[0]; if(!f) return;
-  const url = URL.createObjectURL(f);
-  $('previewStage').style.backgroundImage = `url(${url})`;
-});
+$('coverInput')?.addEventListener('change', e=>{ const f=e.target.files[0]; if(!f) return; const url=URL.createObjectURL(f); $('cardCover').src=url; });
+$('bgInput')?.addEventListener('change', e=>{ const f=e.target.files[0]; if(!f) return; const url=URL.createObjectURL(f); });
 
-/* ---------- Логотип загрузка ---------- */
 $('logoInput').addEventListener('change', e=>{
-  const f = e.target.files[0]; if(!f) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    const url = reader.result;
-    try{ localStorage.setItem('chips_logo_data', url); }catch(err){}
-    $('brandLogo').src = url; $('brandLogo').classList.remove('hidden'); $('brandFallback').classList.add('hidden');
-    $('watermarkImg').src = url; $('watermarkImg').classList.remove('hidden');
+  const f=e.target.files[0]; if(!f) return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+    const url=reader.result; try{ localStorage.setItem('chips_logo_data',url); }catch(err){}
+    $('brandLogo').src=url; $('brandLogo').classList.remove('hidden'); $('brandFallback').classList.add('hidden');
+    $('watermarkImg').src=url; $('watermarkImg').classList.remove('hidden');
     toast('Логотип загружен');
   };
   reader.readAsDataURL(f);
 });
 
-/* ============================================================
-   ЭКСПОРТ MP3 С ТЕГАМИ (через WAV + ID3v2)
-   ============================================================ */
 async function exportAudio(){
   if(!audioBuffer){ toast('Сначала загрузи аудио'); return; }
-  $('exportHint').textContent = '⏳ Рендеринг аудио...';
-
-  const AC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
-  const speed = +$('speed').value;
-  const rate = audioBuffer.sampleRate;
-  const outLength = Math.ceil(audioBuffer.length/speed);
-  const offlineCtx = new AC(2, outLength, rate);
-
-  const src = offlineCtx.createBufferSource();
-  src.buffer = audioBuffer;
-  src.playbackRate.value = speed;
-  src.preservesPitch = false;
-
-  const bass = offlineCtx.createBiquadFilter();
-  bass.type='lowshelf'; bass.frequency.value=120; bass.gain.value=+$('bass').value;
-
-  let prev = bass; src.connect(prev);
-  EQ_BANDS.forEach((b,i)=>{
-    const f = offlineCtx.createBiquadFilter();
-    f.type=b.type; f.frequency.value=b.freq; f.Q.value=1; f.gain.value=eqValues[i];
-    prev.connect(f); prev=f;
-  });
-
-  const dry = offlineCtx.createGain(), wet = offlineCtx.createGain();
-  const revNode = offlineCtx.createConvolver();
-  revNode.buffer = makeReverbImpulse(offlineCtx, 2.2, 2.5);
-  const revAmt = +$('reverb').value/100;
-  dry.gain.value = 1 - revAmt*0.45;
-  wet.gain.value = revAmt;
+  $('exportHint').textContent='⏳ Рендеринг аудио...';
+  const AC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+  const speed=+$('speed').value, rate=audioBuffer.sampleRate, outLength=Math.ceil(audioBuffer.length/speed);
+  const offlineCtx=new AC(2,outLength,rate);
+  const src=offlineCtx.createBufferSource(); src.buffer=audioBuffer; src.playbackRate.value=speed; src.preservesPitch=false;
+  const bass=offlineCtx.createBiquadFilter(); bass.type='lowshelf'; bass.frequency.value=120; bass.gain.value=+$('bass').value;
+  let prev=bass; src.connect(prev);
+  EQ_BANDS.forEach((b,i)=>{ const f=offlineCtx.createBiquadFilter(); f.type=b.type; f.frequency.value=b.freq; f.Q.value=1; f.gain.value=eqValues[i]; prev.connect(f); prev=f; });
+  const dry=offlineCtx.createGain(), wet=offlineCtx.createGain();
+  const revNode=offlineCtx.createConvolver(); revNode.buffer=makeReverbImpulse(offlineCtx,2.2,2.5);
+  const revAmt=+$('reverb').value/100; dry.gain.value=1-revAmt*0.45; wet.gain.value=revAmt;
   prev.connect(dry); prev.connect(revNode); revNode.connect(wet);
-
-  const master = offlineCtx.createGain();
-  master.gain.value = Math.pow(10, (+$('gain').value)/20);
+  const master=offlineCtx.createGain(); master.gain.value=Math.pow(10,(+$('gain').value)/20);
   dry.connect(master); wet.connect(master); master.connect(offlineCtx.destination);
   src.start(0);
-
   offlineCtx.startRendering().then(rendered=>{
-    // WAV с тегами (ID3v2 в конце/начале — проще всего добавить в начало WAV через RIFF chunk, но для совместимости делаем WAV + ID3v2 в конце как LIST/INFO)
-    const wavBlob = bufferToWavWithTags(rendered, {
-      title: $('inTitle').value || 'Untitled',
-      artist: $('inArtist').value || 'Unknown',
-      album: $('inAlbum').value || '',
-      genre: $('inGenre').value || ''
-    });
-    const title = ($('inTitle').value || 'track').replace(/[^\w\s-]/g,'').trim();
-    const artist = ($('inArtist').value || '').replace(/[^\w\s-]/g,'').trim();
-    const filename = (artist ? artist + ' - ' : '') + (title || 'track') + '.wav';
-    downloadBlob(wavBlob, filename);
-    $('exportHint').textContent = '✓ Аудио скачано (WAV с тегами)';
+    const wavBlob=bufferToWavWithTags(rendered,{ title:$('inTitle').value||'Untitled', artist:$('inArtist').value||'Unknown', album:$('inAlbum').value||'', genre:$('inGenre').value||'' });
+    const title=($('inTitle').value||'track').replace(/[^\w\s-]/g,'').trim();
+    const artist=($('inArtist').value||'').replace(/[^\w\s-]/g,'').trim();
+    downloadBlob(wavBlob,(artist?artist+' - ':'')+(title||'track')+'.wav');
+    $('exportHint').textContent='✓ Аудио скачано (WAV с тегами)';
     toast('Аудио экспортировано');
-  }).catch(err=>{
-    $('exportHint').textContent = 'Ошибка: '+err.message;
-  });
+  }).catch(err=>{ $('exportHint').textContent='Ошибка: '+err.message; });
 }
 
-/* WAV + RIFF INFO (теги) */
 function bufferToWavWithTags(buffer, tags){
-  const numCh = buffer.numberOfChannels, sr = buffer.sampleRate, len = buffer.length;
-  const pcmBytes = len * numCh * 2;
-  const wavHeader = new ArrayBuffer(44);
-  const view = new DataView(wavHeader);
-  function ws(o,s){ for(let i=0;i<s.length;i++) view.setUint8(o+i, s.charCodeAt(i)); }
-  ws(0,'RIFF'); view.setUint32(4, 36+pcmBytes, true); ws(8,'WAVE');
-  ws(12,'fmt '); view.setUint32(16,16,true);
-  view.setUint16(20,1,true); view.setUint16(22,numCh,true);
-  view.setUint32(24,sr,true); view.setUint32(28,sr*numCh*2,true);
-  view.setUint16(32,numCh*2,true); view.setUint16(34,16,true);
+  const numCh=buffer.numberOfChannels, sr=buffer.sampleRate, len=buffer.length, pcmBytes=len*numCh*2;
+  const wavHeader=new ArrayBuffer(44), view=new DataView(wavHeader);
+  function ws(o,s){ for(let i=0;i<s.length;i++) view.setUint8(o+i,s.charCodeAt(i)); }
+  ws(0,'RIFF'); view.setUint32(4,36+pcmBytes,true); ws(8,'WAVE');
+  ws(12,'fmt '); view.setUint32(16,16,true); view.setUint16(20,1,true); view.setUint16(22,numCh,true);
+  view.setUint32(24,sr,true); view.setUint32(28,sr*numCh*2,true); view.setUint16(32,numCh*2,true); view.setUint16(34,16,true);
   ws(36,'data'); view.setUint32(40,pcmBytes,true);
-
-  // PCM
-  const pcm = new ArrayBuffer(pcmBytes);
-  const pview = new DataView(pcm);
-  let offset = 0;
-  const channels = [];
-  for(let c=0;c<numCh;c++) channels.push(buffer.getChannelData(c));
-  for(let i=0;i<len;i++){
-    for(let c=0;c<numCh;c++){
-      let s = Math.max(-1, Math.min(1, channels[c][i]));
-      pview.setInt16(offset, s<0? s*0x8000 : s*0x7FFF, true);
-      offset+=2;
-    }
-  }
-
-  // LIST/INFO chunk (теги WAV)
-  const info = buildInfoChunk(tags);
-  const infoBytes = info ? info : new ArrayBuffer(0);
-
-  const total = 44 + pcmBytes + infoBytes.byteLength;
-  const out = new Uint8Array(total);
-  out.set(new Uint8Array(wavHeader), 0);
-  // обновим RIFF size
-  const ov = new DataView(out.buffer);
-  ov.setUint32(4, total-8, true);
-  out.set(new Uint8Array(pcm), 44);
-  if(infoBytes.byteLength) out.set(new Uint8Array(infoBytes), 44 + pcmBytes);
-
-  return new Blob([out], {type:'audio/wav'});
+  const pcm=new ArrayBuffer(pcmBytes), pview=new DataView(pcm); let offset=0;
+  const channels=[]; for(let c=0;c<numCh;c++) channels.push(buffer.getChannelData(c));
+  for(let i=0;i<len;i++) for(let c=0;c<numCh;c++){ let s=Math.max(-1,Math.min(1,channels[c][i])); pview.setInt16(offset,s<0?s*0x8000:s*0x7FFF,true); offset+=2; }
+  const info=buildInfoChunk(tags); const infoBytes=info?info:new ArrayBuffer(0);
+  const total=44+pcmBytes+infoBytes.byteLength, out=new Uint8Array(total);
+  out.set(new Uint8Array(wavHeader),0);
+  const ov=new DataView(out.buffer); ov.setUint32(4,total-8,true);
+  out.set(new Uint8Array(pcm),44);
+  if(infoBytes.byteLength) out.set(new Uint8Array(infoBytes),44+pcmBytes);
+  return new Blob([out],{type:'audio/wav'});
 }
-
 function buildInfoChunk(tags){
-  const entries = [];
-  function add(id, val){
-    if(!val) return;
-    const v = String(val) + '\0';
-    const bytes = new Uint8Array(v.length);
-    for(let i=0;i<v.length;i++) bytes[i] = v.charCodeAt(i);
-    // выравнивание по чётности
-    const size = bytes.length + (bytes.length % 2);
-    const entry = new Uint8Array(8 + size);
-    for(let i=0;i<4;i++) entry[i] = id.charCodeAt(i);
-    const dv = new DataView(entry.buffer);
-    dv.setUint32(4, bytes.length, true);
-    entry.set(bytes, 8);
-    entries.push(entry);
-  }
-  add('INAM', tags.title);
-  add('IART', tags.artist);
-  add('IPRD', tags.album);
-  add('IGNR', tags.genre);
-
+  const entries=[];
+  function add(id,val){ if(!val) return; const v=String(val)+'\0'; const bytes=new Uint8Array(v.length); for(let i=0;i<v.length;i++) bytes[i]=v.charCodeAt(i); const size=bytes.length+(bytes.length%2); const entry=new Uint8Array(8+size); for(let i=0;i<4;i++) entry[i]=id.charCodeAt(i); const dv=new DataView(entry.buffer); dv.setUint32(4,bytes.length,true); entry.set(bytes,8); entries.push(entry); }
+  add('INAM',tags.title); add('IART',tags.artist); add('IPRD',tags.album); add('IGNR',tags.genre);
   if(!entries.length) return null;
-  let dataSize = 0;
-  entries.forEach(e => dataSize += e.byteLength);
-  const chunk = new Uint8Array(8 + dataSize);
-  for(let i=0;i<4;i++) chunk[i] = 'LIST'.charCodeAt(i);
-  const dv = new DataView(chunk.buffer);
-  dv.setUint32(4, 4 + dataSize, true);
-  for(let i=0;i<4;i++) chunk[8+i] = 'INFO'.charCodeAt(i);
-  let pos = 12;
-  entries.forEach(e => { chunk.set(e, pos); pos += e.byteLength; });
+  let dataSize=0; entries.forEach(e=>dataSize+=e.byteLength);
+  const chunk=new Uint8Array(8+dataSize);
+  for(let i=0;i<4;i++) chunk[i]='LIST'.charCodeAt(i);
+  const dv=new DataView(chunk.buffer); dv.setUint32(4,4+dataSize,true);
+  for(let i=0;i<4;i++) chunk[8+i]='INFO'.charCodeAt(i);
+  let pos=12; entries.forEach(e=>{ chunk.set(e,pos); pos+=e.byteLength; });
   return chunk.buffer;
 }
-
-function downloadBlob(blob, filename){
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob); a.download = filename;
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(()=>URL.revokeObjectURL(a.href), 3000);
+function downloadBlob(blob,filename){
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=filename;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),3000);
 }
 
-/* ---------- Toast ---------- */
 let toastTimer;
-function toast(msg){
-  const t=$('toast'); t.textContent=msg; t.classList.add('show');
-  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'), 1900);
-}
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),1900); }
 
-/* ---------- Init ---------- */
 (function init(){
-  buildPresets();
-  buildEQ();
-  buildWave();
-  setupLogo();
-  updateMetaUI();
-  updateClock();
-  $('dockCover').src = $('cardCover').src = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+  buildPresets(); buildEQ(); buildWave(); setupLogo(); updateMetaUI(); updateClock();
+  $('cardCover').src='data:image/svg+xml;utf8,'+encodeURIComponent(
     `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1a0a30"/><stop offset="1" stop-color="#ff2d55"/></linearGradient></defs><rect width="200" height="200" fill="url(#g)"/><text x="50%" y="54%" font-family="Impact" font-size="70" fill="#fff" text-anchor="middle" opacity="0.9">♫</text></svg>`
   );
   audio.volume=0.9;
