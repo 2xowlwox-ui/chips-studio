@@ -165,11 +165,31 @@
   .fp-info{flex:1;min-width:0;}
   .fp-title{font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .fp-artist{font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .fp-btn{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.15);cursor:pointer;font-size:14px;color:#fff;flex:none;transition:.15s;}
+
+  .fp-btn{
+    width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.07);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.15);
+    cursor:pointer;color:#fff;flex:none;transition:.15s;
+    position:relative;
+  }
   .fp-btn:active{transform:scale(.92);}
-  .fp-btn.play{width:46px;height:46px;font-size:17px;background:linear-gradient(160deg,var(--accent2),#b8002e);border-color:rgba(255,150,170,.8);box-shadow:0 8px 22px rgba(255,45,85,.5), inset 0 1px 0 rgba(255,255,255,.45);}
-  .fp-btn.heart.on{background:linear-gradient(160deg,var(--accent2),#b8002e);border-color:rgba(255,150,170,.85);box-shadow:0 6px 18px rgba(255,45,85,.55);}
-  .fp-btn.mode{width:32px;height:32px;font-size:13px;}
+  .fp-btn svg{width:18px;height:18px;display:block;pointer-events:none;}
+  .fp-btn.play{
+    width:46px;height:46px;
+    background:linear-gradient(160deg,var(--accent2),#b8002e);
+    border-color:rgba(255,150,170,.8);
+    box-shadow:0 8px 22px rgba(255,45,85,.5), inset 0 1px 0 rgba(255,255,255,.45);
+  }
+  .fp-btn.play svg{width:20px;height:20px;}
+  .fp-btn.heart.on{
+    background:linear-gradient(160deg,var(--accent2),#b8002e);
+    border-color:rgba(255,150,170,.85);
+    box-shadow:0 6px 18px rgba(255,45,85,.55);
+  }
+  .fp-btn.mode{width:34px;height:34px;}
+  .fp-btn.mode svg{width:16px;height:16px;}
+
   .fp-wave-wrap{margin-top:8px;position:relative;}
   .fp-wave{height:34px;display:flex;align-items:center;gap:2px;position:relative;user-select:none;touch-action:none;cursor:pointer;padding:0 2px;}
   .fp-wave .bar{display:block;flex:1;min-width:2px;border-radius:2px;background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,.3));height:10%;opacity:.5;transition:height .08s linear, background .15s linear, opacity .15s linear, box-shadow .15s;}
@@ -180,7 +200,8 @@
   .fp-thumb{position:absolute;top:50%;left:0%;width:16px;height:16px;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle at 35% 30%,#fff,#d7d7e0 45%,#8a8a96);border:1px solid rgba(255,255,255,.85);box-shadow:0 3px 10px rgba(0,0,0,.55), 0 0 10px var(--accent);pointer-events:none;z-index:5;}
   .fp-times{display:flex;justify-content:space-between;font-size:9.5px;color:rgba(255,255,255,.72);font-variant-numeric:tabular-nums;margin:2px 2px 4px;}
   .fp-bottom{display:flex;align-items:center;gap:8px;padding-bottom:2px;}
-  .fp-vol-ico{font-size:13px;color:rgba(255,255,255,.8);flex:none;width:18px;text-align:center;}
+  .fp-vol-ico{font-size:13px;color:rgba(255,255,255,.8);flex:none;width:18px;text-align:center;display:flex;align-items:center;justify-content:center;}
+  .fp-vol-ico svg{width:15px;height:15px;display:block;}
   .fp-vol{display:flex;align-items:center;gap:6px;flex:1;}
   .fp-vol input{height:4px;}
   .fp-vol-val{font-size:10px;color:var(--muted);width:32px;text-align:right;font-variant-numeric:tabular-nums;flex:none;}
@@ -253,8 +274,8 @@
       <div class="section-title">Тонкая настройка</div>
       <div class="fx-item"><div class="fx-top"><span>Скорость</span><b id="speedVal">1.00x</b></div><input type="range" id="speed" min="0.60" max="1.60" step="0.01" value="1.00"></div>
       <div class="fx-item"><div class="fx-top"><span>Реверб</span><b id="reverbVal">0%</b></div><input type="range" id="reverb" min="0" max="100" step="1" value="0"></div>
-      <div class="fx-item"><div class="fx-top"><span>Бас-буст</span><b id="bassVal">0 dB</b></div><input type="range" id="bass" min="-12" max="18" step="1" value="0"></div>
-      <div class="fx-item"><div class="fx-top"><span>Громкость эффекта</span><b id="gainVal">0 dB</b></div><input type="range" id="gain" min="-12" max="12" step="1" value="0"></div>
+      <div class="fx-item"><div class="fx-top"><span>Бас-буст</span><b id="bassVal">0 dB</b></div><input type="range" id="bass" min="-12" max="12" step="1" value="0"></div>
+      <div class="fx-item"><div class="fx-top"><span>Громкость эффекта</span><b id="gainVal">0 dB</b></div><input type="range" id="gain" min="-12" max="6" step="1" value="0"></div>
     </div>
   </div>
 
@@ -307,16 +328,33 @@
       <div class="fp-title" id="fpTitle">Трек не загружен</div>
       <div class="fp-artist" id="fpArtist">Выбери аудиофайл</div>
     </div>
-    <div class="fp-btn mode" id="modeBtn" title="Режим" onclick="cycleMode()">🔁</div>
-    <div class="fp-btn heart" id="heartBtn" title="В избранное" onclick="toggleFavoriteCurrent()">♡</div>
-    <div class="fp-btn play" id="fpPlayBtn" onclick="togglePlay()">▶</div>
+    <div class="fp-btn mode" id="modeBtn" title="Режим" onclick="cycleMode()">
+      <svg id="modeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 014-4h14"/>
+        <path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 01-4 4H3"/>
+      </svg>
+    </div>
+    <div class="fp-btn heart" id="heartBtn" title="В избранное" onclick="toggleFavoriteCurrent()">
+      <svg id="heartIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.6l-1-1a5.5 5.5 0 00-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 000-7.8z"/>
+      </svg>
+    </div>
+    <div class="fp-btn play" id="fpPlayBtn" onclick="togglePlay()">
+      <svg id="playIcon" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M8 5v14l11-7z"/>
+      </svg>
+    </div>
   </div>
   <div class="fp-wave-wrap">
     <div class="fp-wave" id="fpWave"></div>
     <div class="fp-times"><span id="fpCurTime">0:00</span><span id="fpDurTime">0:00</span></div>
   </div>
   <div class="fp-bottom">
-    <span class="fp-vol-ico">🔊</span>
+    <span class="fp-vol-ico">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 010 7.07"/><path d="M19.07 4.93a10 10 0 010 14.14"/>
+      </svg>
+    </span>
     <div class="fp-vol"><input type="range" id="fpVol" min="0" max="1" step="0.01" value="0.9"></div>
     <span class="fp-vol-val" id="fpVolVal">90%</span>
   </div>
@@ -334,7 +372,7 @@ const $ = id => document.getElementById(id);
 const audio = $('audio');
 
 let audioBuffer = null, audioCtx = null;
-let sourceNode=null, gainNode=null, bassNode=null, eqNodes=[], reverbNode=null, dryNode=null, wetNode=null;
+let sourceNode=null, gainNode=null, bassNode=null, eqNodes=[], reverbNode=null, dryNode=null, wetNode=null, limiterNode=null;
 let isPlaying = false, currentObjectUrl = null, peaks = [];
 const WAVE_BARS = 64;
 
@@ -357,15 +395,15 @@ let eqValues = new Array(EQ_BANDS.length).fill(0);
 
 const PRESETS = [
   { id:'normal', name:'Normal', sub:'без изменений', speed:1, reverb:0, bass:0, gain:0, eq:[0,0,0,0,0,0] },
-  { id:'speedup', name:'Speed Up', sub:'+18%', speed:1.18, reverb:8, bass:4, gain:2, eq:[2,1,0,1,3,2] },
-  { id:'slowed', name:'Slowed + Reverb', sub:'0.82x + wet', speed:0.82, reverb:55, bass:6, gain:1, eq:[5,3,0,-1,2,1] },
-  { id:'bass', name:'Bass Boost', sub:'low shelf +12', speed:1, reverb:0, bass:12, gain:1, eq:[6,4,0,0,0,1] },
-  { id:'nightcore', name:'Nightcore', sub:'1.25x', speed:1.25, reverb:4, bass:2, gain:2, eq:[2,1,0,2,4,3] },
-  { id:'club', name:'Wide / Club', sub:'wide + rev', speed:1, reverb:35, bass:8, gain:0, eq:[4,2,0,2,3,4] }
+  { id:'speedup', name:'Speed Up', sub:'+18%', speed:1.18, reverb:8, bass:4, gain:0, eq:[2,1,0,1,3,2] },
+  { id:'slowed', name:'Slowed + Reverb', sub:'0.82x + wet', speed:0.82, reverb:55, bass:5, gain:-1, eq:[4,3,0,-1,2,1] },
+  { id:'bass', name:'Bass Boost', sub:'low shelf +10', speed:1, reverb:0, bass:10, gain:-2, eq:[5,4,0,0,0,1] },
+  { id:'nightcore', name:'Nightcore', sub:'1.25x', speed:1.25, reverb:4, bass:2, gain:0, eq:[2,1,0,2,4,3] },
+  { id:'club', name:'Wide / Club', sub:'wide + rev', speed:1, reverb:35, bass:6, gain:-2, eq:[3,2,0,2,3,4] }
 ];
 let activePreset = 'normal';
 
-/* ---------- УДАЛЕНИЕ ЧЁРНОГО ФОНА (canvas) ---------- */
+/* ---------- УДАЛЕНИЕ ЧЁРНОГО ФОНА ---------- */
 function removeBlackBackgroundFromImage(img, threshold=42, softness=28){
   const c = document.createElement('canvas');
   const w = img.naturalWidth || img.width;
@@ -452,33 +490,25 @@ function buildEQ(){
   });
 }
 
-/* ---------- ЛОГОТИП: грузим logo.png, убираем чёрный фон, без кнопок ---------- */
+/* ---------- ЛОГО ---------- */
 function setupLogo(){
   const img=$('brandLogo'), fb=$('brandFallback');
-
-  // Старый кэш удаляем, чтобы не мешал
   try{ localStorage.removeItem('chips_logo_data'); localStorage.removeItem('chips_logo_clean_v1'); }catch(e){}
-
   const source = new Image();
   source.crossOrigin = 'anonymous';
-
   source.onload = () => {
     try{
-      // убираем чёрный фон
       const transparent = removeBlackBackgroundFromImage(source, 42, 28);
       img.src = transparent;
       img.classList.remove('hidden');
       fb.classList.add('hidden');
     }catch(err){
-      // если canvas не смог (CORS) — просто ставим как есть
       img.src = LOGO_URL;
       img.classList.remove('hidden');
       fb.classList.add('hidden');
     }
   };
-  source.onerror = () => {
-    // файла нет — оставляем текст
-  };
+  source.onerror = () => {};
   source.src = LOGO_URL + '?v=' + Date.now();
 }
 
@@ -488,96 +518,79 @@ function switchTab(name){
   if(name==='favorites') renderFavorites();
 }
 
-/* ---------- Загрузка нового аудио ---------- */
-$('audioInput').addEventListener('change', async e => {
-  const file = e.target.files[0]; if(!file) return;
-  $('fileHint').textContent = 'Загружается: '+file.name;
-  if(currentObjectUrl) URL.revokeObjectURL(currentObjectUrl);
-  currentObjectUrl = URL.createObjectURL(file);
-  audio.src = currentObjectUrl;
-
-  const arrBuf = await file.arrayBuffer();
-  const AC = window.AudioContext || window.webkitAudioContext;
-  const ctx = new AC();
-  audioBuffer = await ctx.decodeAudioData(arrBuf.slice(0));
-  ctx.close();
-
-  currentFileFingerprint = await hashBuffer(arrBuf);
-
-  peaks = computePeaks(audioBuffer, WAVE_BARS);
-  buildWave();
-
-  const baseName = file.name.replace(/\.[^.]+$/,'');
-  if(!$('inTitle').value.trim() || $('inTitle').value === 'Трек не загружен') $('inTitle').value = baseName;
-  updateMetaUI();
-
-  currentFavId = null;
-  updateHeartUI();
-
-  $('fileHint').textContent = `✓ Загружено: ${file.name} (${(file.size/1024/1024).toFixed(2)} МБ)`;
-  toast('Аудио загружено');
-
-  setupPlayback();
-  audioCtx?.resume();
-  audio.play().then(()=>{ isPlaying=true; updatePlayUI(); }).catch(()=>{});
-});
-
-async function hashBuffer(ab){
-  try{
-    const h = await crypto.subtle.digest('SHA-256', ab);
-    return Array.from(new Uint8Array(h)).map(b=>b.toString(16).padStart(2,'0')).join('');
-  }catch(e){
-    return 'fp_'+ab.byteLength+'_'+Date.now();
-  }
-}
-
-/* ---------- Граф ---------- */
-let audioSourceCreated = false;
+/* ============================================================
+   ГРАФ (создаётся ОДИН РАЗ, не пересоздаётся при смене трека)
+   ============================================================ */
 function ensureAudioContext(){
-  if(!audioCtx){
-    const AC = window.AudioContext || window.webkitAudioContext;
-    audioCtx = new AC();
-    gainNode = audioCtx.createGain();
-    bassNode = audioCtx.createBiquadFilter(); bassNode.type='lowshelf'; bassNode.frequency.value=120;
-    eqNodes = EQ_BANDS.map(b=>{ const f=audioCtx.createBiquadFilter(); f.type=b.type; f.frequency.value=b.freq; f.Q.value=1; return f; });
-    reverbNode = audioCtx.createConvolver(); reverbNode.buffer = makeReverbImpulse(audioCtx, 2.2, 2.5);
-    dryNode = audioCtx.createGain(); dryNode.gain.value=1;
-    wetNode = audioCtx.createGain(); wetNode.gain.value=0;
-    let prev = bassNode; eqNodes.forEach(n=>{ prev.connect(n); prev=n; });
-    prev.connect(dryNode); prev.connect(reverbNode); reverbNode.connect(wetNode);
-    dryNode.connect(gainNode); wetNode.connect(gainNode); gainNode.connect(audioCtx.destination);
-  }
+  if(audioCtx) return;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  audioCtx = new AC();
+
+  sourceNode = audioCtx.createMediaElementSource(audio);
+  sourceNode.connect(bassNode);
+
+  bassNode = audioCtx.createBiquadFilter();
+  bassNode.type='lowshelf'; bassNode.frequency.value=120;
+
+  eqNodes = EQ_BANDS.map(b=>{
+    const f=audioCtx.createBiquadFilter(); f.type=b.type; f.frequency.value=b.freq; f.Q.value=1; return f;
+  });
+
+  reverbNode = audioCtx.createConvolver();
+  reverbNode.buffer = makeReverbImpulse(audioCtx, 1.4, 2.5);
+
+  dryNode = audioCtx.createGain(); dryNode.gain.value=1;
+  wetNode = audioCtx.createGain(); wetNode.gain.value=0;
+
+  gainNode = audioCtx.createGain(); gainNode.gain.value=1;
+
+  limiterNode = audioCtx.createDynamicsCompressor();
+  limiterNode.threshold.value = -3;
+  limiterNode.knee.value = 6;
+  limiterNode.ratio.value = 12;
+  limiterNode.attack.value = 0.003;
+  limiterNode.release.value = 0.25;
+
+  // переподключаем source к bass
+  sourceNode.disconnect();
+  sourceNode.connect(bassNode);
+
+  let prev = bassNode;
+  eqNodes.forEach(n=>{ prev.connect(n); prev=n; });
+  prev.connect(dryNode);
+  prev.connect(reverbNode);
+  reverbNode.connect(wetNode);
+  dryNode.connect(gainNode);
+  wetNode.connect(gainNode);
+  gainNode.connect(limiterNode);
+  limiterNode.connect(audioCtx.destination);
 }
+
 function makeReverbImpulse(ctx, seconds, decay){
   const rate=ctx.sampleRate, len=rate*seconds, buf=ctx.createBuffer(2,len,rate);
   for(let ch=0;ch<2;ch++){ const d=buf.getChannelData(ch); for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,decay); }
   return buf;
 }
-function setupPlayback(){
-  ensureAudioContext();
-  if(sourceNode){ try{sourceNode.stop();}catch(e){} try{sourceNode.disconnect();}catch(e){} sourceNode=null; }
-  if(!audioSourceCreated){
-    sourceNode = audioCtx.createMediaElementSource(audio);
-    audioSourceCreated = true;
-  }
-  sourceNode.connect(bassNode);
-  applyLiveParams();
-}
+
 function applyLiveParams(){
   if(!audioCtx) return;
   audio.playbackRate = +$('speed').value;
-  audio.preservesPitch=false; audio.mozPreservesPitch=false; audio.webkitPreservesPitch=false;
-  bassNode.gain.setTargetAtTime(+$('bass').value, audioCtx.currentTime, 0.03);
-  eqNodes.forEach((n,i)=> n.gain.setTargetAtTime(eqValues[i], audioCtx.currentTime, 0.03));
+  audio.preservesPitch = true;
+
+  bassNode.gain.setTargetAtTime(+$('bass').value, audioCtx.currentTime, 0.05);
+  eqNodes.forEach((n,i)=> n.gain.setTargetAtTime(eqValues[i], audioCtx.currentTime, 0.05));
+
   const rev = +$('reverb').value/100;
-  wetNode.gain.setTargetAtTime(rev, audioCtx.currentTime, 0.05);
-  dryNode.gain.setTargetAtTime(1-rev*0.45, audioCtx.currentTime, 0.05);
-  gainNode.gain.setTargetAtTime(Math.pow(10,(+$('gain').value)/20), audioCtx.currentTime, 0.03);
+  wetNode.gain.setTargetAtTime(rev, audioCtx.currentTime, 0.08);
+  dryNode.gain.setTargetAtTime(1 - rev*0.4, audioCtx.currentTime, 0.08);
+  gainNode.gain.setTargetAtTime(Math.pow(10, (+$('gain').value)/20), audioCtx.currentTime, 0.05);
+
   $('speedVal').textContent=(+$('speed').value).toFixed(2)+'x';
   $('reverbVal').textContent=$('reverb').value+'%';
   $('bassVal').textContent=(+$('bass').value>0?'+':'')+$('bass').value+' dB';
   $('gainVal').textContent=(+$('gain').value>0?'+':'')+$('gain').value+' dB';
 }
+
 function applyPreset(id){
   const p=PRESETS.find(x=>x.id===id); if(!p) return;
   activePreset=id;
@@ -597,7 +610,10 @@ function resetEQ(){
 /* ---------- Плеер ---------- */
 function togglePlay(){
   if(!audio.src){ toast('Сначала загрузи аудио'); return; }
-  if(audio.paused){ audioCtx?.resume(); audio.play(); } else audio.pause();
+  ensureAudioContext();
+  audioCtx.resume();
+  if(audio.paused){ audio.play().catch(e=>toast('Ошибка воспроизведения: '+e.message)); }
+  else audio.pause();
 }
 audio.addEventListener('play', ()=>{ isPlaying=true; updatePlayUI(); updateWaveProgress(); });
 audio.addEventListener('pause', ()=>{ isPlaying=false; updatePlayUI(); updateWaveProgress(); });
@@ -606,7 +622,12 @@ audio.addEventListener('loadedmetadata', updateProgress);
 audio.addEventListener('ended', ()=>{ isPlaying=false; updatePlayUI(); updateWaveProgress(); handleTrackEnd(); });
 
 function updatePlayUI(){
-  $('fpPlayBtn').textContent = isPlaying ? '⏸' : '▶';
+  const icon = $('playIcon');
+  if(isPlaying){
+    icon.innerHTML = '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>';
+  } else {
+    icon.innerHTML = '<path d="M8 5v14l11-7z"/>';
+  }
   $('fpWave').classList.toggle('playing', isPlaying);
 }
 function fmt(t){ if(!isFinite(t)) return '0:00'; const m=Math.floor(t/60), s=Math.floor(t%60); return m+':'+(s<10?'0':'')+s; }
@@ -615,6 +636,7 @@ function updateProgress(){
   $('fpDurTime').textContent = fmt(audio.duration||0);
 }
 
+/* ---------- Перемотка ---------- */
 (function setupScrub(){
   const wave=$('fpWave'); let dragging=false;
   function pctFromEvent(e){ const rect=wave.getBoundingClientRect(); const cx=e.touches?e.touches[0].clientX:e.clientX; return Math.max(0,Math.min(1,(cx-rect.left)/rect.width)); }
@@ -695,9 +717,17 @@ function toggleFavoriteCurrent(){
 }
 
 function updateHeartUI(){
-  const btn = $('heartBtn');
-  if(currentFavId){ btn.textContent='❤'; btn.classList.add('on'); }
-  else { btn.textContent='♡'; btn.classList.remove('on'); }
+  const btn = $('heartBtn'), icon = $('heartIcon');
+  if(currentFavId){
+    btn.classList.add('on');
+    icon.setAttribute('fill', 'currentColor');
+    icon.setAttribute('stroke', 'none');
+  } else {
+    btn.classList.remove('on');
+    icon.setAttribute('fill', 'none');
+    icon.setAttribute('stroke', 'currentColor');
+    icon.setAttribute('stroke-width', '2');
+  }
 }
 
 ['inTitle','inArtist','inAlbum','inGenre'].forEach(id=>{
@@ -812,9 +842,10 @@ async function playFavorite(id){
 
   currentFavId = id;
   updateHeartUI(); renderFavorites();
-  setupPlayback();
+  ensureAudioContext();
   audioCtx?.resume();
-  audio.play().catch(()=>{});
+  applyLiveParams();
+  audio.play().catch(e=>toast('Ошибка воспроизведения: '+e.message));
 }
 
 /* ---------- Режимы ---------- */
@@ -825,10 +856,17 @@ function cycleMode(){
 }
 function modeLabel(m){ return {sequence:'по порядку','repeat-all':'повтор списка','repeat-one':'повтор трека',shuffle:'вперемешку'}[m]; }
 function updateModeUI(){
-  const btn = $('modeBtn');
-  const map = {sequence:'🔁','repeat-all':'🔂','repeat-one':'🔂',shuffle:'🔀'};
-  btn.textContent = map[playMode]; btn.title = 'Режим: '+modeLabel(playMode);
-  btn.style.opacity = playMode==='sequence' ? .6 : 1;
+  const btn = $('modeBtn'), icon = $('modeIcon');
+  const map = {
+    sequence: {label:'по порядку', path:'<path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 014-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 01-4 4H3"/>'},
+    'repeat-all': {label:'повтор списка', path:'<path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 014-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 01-4 4H3"/><path d="M9 14l3 3-3 3"/>'},
+    'repeat-one': {label:'повтор трека', path:'<path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 014-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 01-4 4H3"/><text x="10" y="15" font-size="7" fill="currentColor" stroke="none">1</text>'},
+    shuffle: {label:'вперемешку', path:'<path d="M16 3h5v5"/><path d="M4 20L21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/>'}
+  };
+  const m = map[playMode];
+  icon.innerHTML = m.path;
+  btn.title = 'Режим: '+m.label;
+  btn.style.opacity = playMode==='sequence' ? .65 : 1;
 }
 
 /* ---------- Переход ---------- */
@@ -858,6 +896,50 @@ function handleTrackEnd(){
   playFavorite(list[nextIdx].id);
 }
 
+/* ---------- Загрузка нового аудио ---------- */
+$('audioInput').addEventListener('change', async e => {
+  const file = e.target.files[0]; if(!file) return;
+  $('fileHint').textContent = 'Загружается: '+file.name;
+  if(currentObjectUrl) URL.revokeObjectURL(currentObjectUrl);
+  currentObjectUrl = URL.createObjectURL(file);
+  audio.src = currentObjectUrl;
+
+  const arrBuf = await file.arrayBuffer();
+  const AC = window.AudioContext || window.webkitAudioContext;
+  const ctx = new AC();
+  audioBuffer = await ctx.decodeAudioData(arrBuf.slice(0));
+  ctx.close();
+
+  currentFileFingerprint = await hashBuffer(arrBuf);
+
+  peaks = computePeaks(audioBuffer, WAVE_BARS);
+  buildWave();
+
+  const baseName = file.name.replace(/\.[^.]+$/,'');
+  if(!$('inTitle').value.trim() || $('inTitle').value === 'Трек не загружен') $('inTitle').value = baseName;
+  updateMetaUI();
+
+  currentFavId = null;
+  updateHeartUI();
+
+  $('fileHint').textContent = `✓ Загружено: ${file.name} (${(file.size/1024/1024).toFixed(2)} МБ)`;
+  toast('Аудио загружено');
+
+  ensureAudioContext();
+  audioCtx?.resume();
+  applyLiveParams();
+  audio.play().then(()=>{ isPlaying=true; updatePlayUI(); }).catch(()=>{});
+});
+
+async function hashBuffer(ab){
+  try{
+    const h = await crypto.subtle.digest('SHA-256', ab);
+    return Array.from(new Uint8Array(h)).map(b=>b.toString(16).padStart(2,'0')).join('');
+  }catch(e){
+    return 'fp_'+ab.byteLength+'_'+Date.now();
+  }
+}
+
 /* ---------- Экспорт WAV с тегами ---------- */
 async function exportAudio(){
   if(!audioBuffer){ toast('Сначала загрузи аудио'); return; }
@@ -865,16 +947,18 @@ async function exportAudio(){
   const AC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
   const speed=+$('speed').value, rate=audioBuffer.sampleRate, outLength=Math.ceil(audioBuffer.length/speed);
   const offlineCtx=new AC(2,outLength,rate);
-  const src=offlineCtx.createBufferSource(); src.buffer=audioBuffer; src.playbackRate.value=speed; src.preservesPitch=false;
+  const src=offlineCtx.createBufferSource(); src.buffer=audioBuffer; src.playbackRate.value=speed; src.preservesPitch=true;
   const bass=offlineCtx.createBiquadFilter(); bass.type='lowshelf'; bass.frequency.value=120; bass.gain.value=+$('bass').value;
   let prev=bass; src.connect(prev);
   EQ_BANDS.forEach((b,i)=>{ const f=offlineCtx.createBiquadFilter(); f.type=b.type; f.frequency.value=b.freq; f.Q.value=1; f.gain.value=eqValues[i]; prev.connect(f); prev=f; });
   const dry=offlineCtx.createGain(), wet=offlineCtx.createGain();
-  const revNode=offlineCtx.createConvolver(); revNode.buffer=makeReverbImpulse(offlineCtx,2.2,2.5);
-  const revAmt=+$('reverb').value/100; dry.gain.value=1-revAmt*0.45; wet.gain.value=revAmt;
+  const revNode=offlineCtx.createConvolver(); revNode.buffer=makeReverbImpulse(offlineCtx,1.4,2.5);
+  const revAmt=+$('reverb').value/100; dry.gain.value=1-revAmt*0.4; wet.gain.value=revAmt;
   prev.connect(dry); prev.connect(revNode); revNode.connect(wet);
   const master=offlineCtx.createGain(); master.gain.value=Math.pow(10,(+$('gain').value)/20);
-  dry.connect(master); wet.connect(master); master.connect(offlineCtx.destination);
+  const limiter=offlineCtx.createDynamicsCompressor();
+  limiter.threshold.value=-3; limiter.knee.value=6; limiter.ratio.value=12; limiter.attack.value=0.003; limiter.release.value=0.25;
+  dry.connect(master); wet.connect(master); master.connect(limiter); limiter.connect(offlineCtx.destination);
   src.start(0);
   offlineCtx.startRendering().then(rendered=>{
     const wavBlob=bufferToWavWithTags(rendered,{ title:$('inTitle').value||'Untitled', artist:$('inArtist').value||'Unknown', album:$('inAlbum').value||'', genre:$('inGenre').value||'' });
