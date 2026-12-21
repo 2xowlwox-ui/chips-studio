@@ -3,515 +3,673 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>CHIPS Audio Studio</title>
+<title>LIQUID MUSIC — CHIPS Studio</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   :root{
-    --bg:#060608;
+    --bg0:#070510;
+    --bg1:#170812;
+    --bg2:#2a0b1c;
     --ui-red:#e11d2e;
     --ui-red2:#ff3347;
     --card-accent:#ff3347;
-    --glass:rgba(255,255,255,.08);
-    --stroke:rgba(255,255,255,.22);
-    --text:#f5f5f7;
-    --muted:#9a9aa6;
-    --radius:26px;
+    --line:rgba(255,255,255,.35);
+    --line-strong:rgba(255,255,255,.85);
+    --text:#fff;
+    --muted:rgba(255,255,255,.55);
+    --radius:34px;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-  html,body{margin:0;padding:0;background:#000;color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,Inter,sans-serif;overflow-x:hidden;}
+  html,body{margin:0;padding:0;background:#050308;color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,Inter,sans-serif;overflow-x:hidden;}
   body{
     min-height:100vh;
     background:
-      radial-gradient(900px 500px at 15% -10%, rgba(225,29,46,.35), transparent 60%),
-      radial-gradient(700px 500px at 100% 10%, rgba(255,51,71,.18), transparent 60%),
-      radial-gradient(800px 600px at 50% 120%, rgba(225,29,46,.22), transparent 60%),
-      #050507;
+      radial-gradient(1100px 700px at 12% -10%, rgba(255,51,71,.28), transparent 55%),
+      radial-gradient(900px 700px at 92% 12%, rgba(120,40,140,.25), transparent 55%),
+      radial-gradient(1000px 800px at 50% 120%, rgba(225,29,46,.22), transparent 60%),
+      linear-gradient(160deg,var(--bg0),var(--bg1) 55%,var(--bg2));
+    overflow-x:hidden;
   }
-  .app{max-width:520px;margin:0 auto;padding:14px 14px 120px;position:relative;}
+
+  /* ==== Фон: звёздочки + дождь из штрихов (как на скринах) ==== */
+  .bg-fx{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+  .bg-fx::before{
+    content:"";position:absolute;inset:-20%;
+    background:
+      radial-gradient(1.5px 1.5px at 20% 30%, rgba(255,255,255,.55), transparent 60%),
+      radial-gradient(1.2px 1.2px at 70% 15%, rgba(255,255,255,.45), transparent 60%),
+      radial-gradient(1.4px 1.4px at 85% 65%, rgba(255,255,255,.4), transparent 60%),
+      radial-gradient(1.2px 1.2px at 35% 80%, rgba(255,255,255,.4), transparent 60%),
+      radial-gradient(1.6px 1.6px at 55% 45%, rgba(255,255,255,.35), transparent 60%);
+    animation:stars 24s linear infinite alternate;
+  }
+  @keyframes stars{from{transform:translate3d(0,0,0) rotate(0deg);}to{transform:translate3d(-30px,-20px,0) rotate(2deg);}}
+  .rain{position:absolute;inset:-10%;opacity:.35;
+    background-image:
+      repeating-linear-gradient(115deg, rgba(255,255,255,.35) 0 1px, transparent 1px 46px),
+      repeating-linear-gradient(115deg, rgba(255,255,255,.18) 0 1px, transparent 1px 83px);
+    background-size:300px 300px, 520px 520px;
+    animation:rainMove 6s linear infinite;
+    mask-image:radial-gradient(80% 70% at 50% 40%, #000 30%, transparent 85%);
+    -webkit-mask-image:radial-gradient(80% 70% at 50% 40%, #000 30%, transparent 85%);
+  }
+  @keyframes rainMove{from{background-position:0 0,0 0;}to{background-position:-220px 220px,-340px 340px;}}
+  .cross{position:absolute;width:14px;height:14px;opacity:.35;pointer-events:none;}
+  .cross::before,.cross::after{content:"";position:absolute;background:#fff;}
+  .cross::before{left:6px;top:0;width:2px;height:14px;}
+  .cross::after{top:6px;left:0;width:14px;height:2px;}
+
+  .app{position:relative;z-index:2;max-width:1100px;margin:0 auto;padding:16px 18px 130px;}
+
+  /* ==== Верхняя панель ==== */
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;}
+  .brand{display:flex;align-items:center;gap:10px;cursor:pointer;}
+  .brand-logo{height:34px;width:auto;max-width:150px;object-fit:contain;filter:drop-shadow(0 6px 16px rgba(225,29,46,.55));}
+  .brand-text{font-weight:800;letter-spacing:.6px;font-size:14px;color:#fff;}
+  .brand-text small{display:block;font-weight:500;font-size:9.5px;color:var(--muted);letter-spacing:1.4px;}
+  .top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;}
+  .pill{
+    display:inline-flex;align-items:center;gap:8px;
+    padding:9px 15px;border-radius:999px;font-size:12.5px;font-weight:700;color:#fff;
+    cursor:pointer;user-select:none;
+    border:1px solid rgba(255,255,255,.45);
+    background:linear-gradient(160deg,rgba(255,255,255,.35),rgba(255,255,255,.08) 55%,rgba(255,255,255,.02));
+    backdrop-filter:blur(14px) saturate(170%);
+    -webkit-backdrop-filter:blur(14px) saturate(170%);
+    box-shadow:0 8px 24px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.85), inset 0 -1px 0 rgba(255,255,255,.15);
+    transition:.18s transform,.18s box-shadow,.18s background;
+  }
+  .pill:active{transform:scale(.96);}
+  .pill.active{background:linear-gradient(160deg,rgba(255,51,71,.9),rgba(120,10,25,.9));border-color:rgba(255,150,160,.8);}
+  .pill.ghost{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.28);}
+
+  /* ==== Глянцевая стеклянная карточка (айфон-стайл) ==== */
   .glass{
-    background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.05) 45%,rgba(255,255,255,.02));
-    backdrop-filter:blur(22px) saturate(160%);
-    -webkit-backdrop-filter:blur(22px) saturate(160%);
-    border:1px solid var(--stroke);
-    box-shadow:0 18px 50px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(255,255,255,.08);
+    position:relative;
     border-radius:var(--radius);
-    position:relative;overflow:hidden;
+    background:
+      linear-gradient(160deg, rgba(255,255,255,.30) 0%, rgba(255,255,255,.10) 26%, rgba(255,255,255,.03) 50%, rgba(255,255,255,.12) 78%, rgba(255,255,255,.04) 100%);
+    backdrop-filter:blur(10px) saturate(180%) contrast(108%);
+    -webkit-backdrop-filter:blur(10px) saturate(180%) contrast(108%);
+    border:1px solid rgba(255,255,255,.55);
+    box-shadow:
+      0 30px 80px rgba(0,0,0,.65),
+      0 4px 18px rgba(0,0,0,.5),
+      inset 0 1px 0 rgba(255,255,255,.95),
+      inset 0 -1px 0 rgba(255,255,255,.22),
+      inset 1px 0 0 rgba(255,255,255,.35),
+      inset -1px 0 0 rgba(255,255,255,.25);
+    overflow:hidden;
   }
+  /* верхний резкий глянцевый блик */
   .glass::before{
-    content:"";position:absolute;inset:0;pointer-events:none;
-    background:radial-gradient(120% 80% at 10% 0%, rgba(255,255,255,.28), transparent 45%),
-               radial-gradient(80% 60% at 100% 100%, rgba(225,29,46,.18), transparent 60%);
-    mix-blend-mode:screen;opacity:.8;
+    content:"";position:absolute;left:0;right:0;top:0;height:46%;
+    background:linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,.10) 55%, transparent);
+    mix-blend-mode:screen;opacity:.75;pointer-events:none;
+  }
+  /* нижний внутренний отсвет */
+  .glass::after{
+    content:"";position:absolute;left:8%;right:8%;bottom:0;height:2px;
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.8),transparent);
+    filter:blur(.5px);pointer-events:none;
   }
   .glass > *{position:relative;z-index:1;}
 
-  .header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;padding:10px 14px;}
-  .logo-wrap{display:flex;align-items:center;gap:10px;cursor:pointer;}
-  .logo-img{height:38px;width:auto;max-width:160px;object-fit:contain;filter:drop-shadow(0 4px 14px rgba(225,29,46,.55));}
-  .logo-fallback{
-    font-family:Impact,"Arial Black",sans-serif;font-size:26px;letter-spacing:2px;line-height:1;
-    background:linear-gradient(180deg,#fff,#9a9aa6 45%,#fff 55%,#5c5c66);
-    -webkit-background-clip:text;background-clip:text;color:transparent;
-    text-shadow:0 0 18px rgba(225,29,46,.45);
+  /* диагональный проезжающий блик */
+  .glass .shine{
+    position:absolute;inset:-60% -80%;pointer-events:none;z-index:3;
+    background:linear-gradient(115deg, transparent 38%, rgba(255,255,255,.65) 48%, rgba(255,255,255,.95) 50%, rgba(255,255,255,.65) 52%, transparent 62%);
+    transform:translateX(-120%);
+    animation:shineMove 5.2s ease-in-out infinite;
+    mix-blend-mode:screen;opacity:.7;
   }
-  .logo-fallback .dot{color:var(--ui-red);-webkit-text-fill-color:var(--ui-red);}
-  .badge{font-size:11px;color:var(--muted);border:1px solid var(--stroke);padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.05);}
-
-  .upload{padding:18px;text-align:center;margin-bottom:14px;}
-  .upload h2{margin:0 0 6px;font-size:17px;font-weight:700;}
-  .upload p{margin:0 0 14px;color:var(--muted);font-size:12.5px;}
-  .btn{
-    display:inline-flex;align-items:center;justify-content:center;gap:8px;
-    border-radius:999px;padding:12px 18px;font-size:14px;font-weight:700;cursor:pointer;
-    border:1px solid var(--stroke);
-    background:linear-gradient(180deg,rgba(255,255,255,.25),rgba(255,255,255,.06));
-    color:#fff;backdrop-filter:blur(14px);
-    box-shadow:0 10px 25px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.45);
-    transition:.18s transform,.18s box-shadow;user-select:none;
+  @keyframes shineMove{
+    0%,52%{transform:translateX(-120%);}
+    76%{transform:translateX(120%);}
+    100%{transform:translateX(120%);}
   }
-  .btn:active{transform:scale(.97);}
-  .btn.primary{
-    background:linear-gradient(180deg,var(--ui-red2),#a80d1c);
-    border-color:rgba(255,120,130,.6);
-    box-shadow:0 12px 30px rgba(225,29,46,.45), inset 0 1px 0 rgba(255,255,255,.55);
+  /* пресеты материала */
+  .mat-ice .glass, .glass.mat-ice{
+    background:linear-gradient(160deg, rgba(255,255,255,.55), rgba(255,255,255,.16) 35%, rgba(255,255,255,.05) 60%, rgba(255,255,255,.22));
+    backdrop-filter:blur(12px) saturate(200%) contrast(112%);
   }
-  .btn.ghost{background:rgba(255,255,255,.06);}
-  .btn.small{padding:9px 13px;font-size:12.5px;}
-  .btn.block{width:100%;}
+  .mat-obsidian{background:linear-gradient(160deg, rgba(70,70,80,.55), rgba(10,10,14,.55) 45%, rgba(35,35,45,.35));}
+  .mat-crimson{background:linear-gradient(160deg, rgba(255,80,95,.35), rgba(90,6,16,.45) 45%, rgba(255,40,60,.12));}
+  .mat-pearl{background:linear-gradient(160deg, rgba(255,255,255,.72), rgba(240,230,255,.35) 45%, rgba(255,255,255,.18));color:#151018;}
 
-  .tabs{display:flex;gap:8px;margin-bottom:14px;padding:6px;border-radius:999px;}
-  .tab{flex:1;text-align:center;padding:10px 8px;border-radius:999px;font-size:13px;font-weight:700;color:var(--muted);cursor:pointer;transition:.2s;}
-  .tab.active{color:#fff;background:linear-gradient(180deg,rgba(225,29,46,.85),rgba(150,10,25,.85));box-shadow:0 8px 20px rgba(225,29,46,.35), inset 0 1px 0 rgba(255,255,255,.4);}
+  /* ==== Студия: плашка приветствия ==== */
+  .hero{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:22px 26px;margin-bottom:22px;}
+  .hero-time{font-size:42px;font-weight:800;letter-spacing:-1px;line-height:1;}
+  .hero-date{font-size:12.5px;color:var(--muted);margin-top:6px;}
+  .hero-title{text-align:right;}
+  .hero-title h1{margin:0;font-size:30px;font-weight:900;letter-spacing:-.5px;}
+  .hero-title p{margin:4px 0 0;font-size:12.5px;color:var(--muted);}
 
-  .section{padding:16px;margin-bottom:14px;}
-  .section-title{font-size:13px;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);margin:0 0 12px;display:flex;align-items:center;justify-content:space-between;}
-  .section-title span.count{color:var(--ui-red2);font-size:11px;}
-
-  .presets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
-  .preset{
-    padding:11px 8px;border-radius:18px;text-align:center;font-size:12px;font-weight:700;cursor:pointer;
-    border:1px solid var(--stroke);background:rgba(255,255,255,.06);transition:.2s;
+  /* ==== Шаблоны плеера (4 плитки) ==== */
+  .tpl-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:22px;}
+  @media(max-width:760px){.tpl-grid{grid-template-columns:repeat(2,1fr);}}
+  .tpl{
+    position:relative;padding:14px;border-radius:28px;cursor:pointer;text-align:center;
+    border:1px solid rgba(255,255,255,.4);
+    background:linear-gradient(160deg,rgba(255,255,255,.28),rgba(255,255,255,.06) 55%,rgba(255,255,255,.02));
+    backdrop-filter:blur(10px) saturate(170%);
+    -webkit-backdrop-filter:blur(10px) saturate(170%);
+    box-shadow:0 14px 40px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.85), inset 0 -1px 0 rgba(255,255,255,.14);
+    transition:.22s transform,.22s box-shadow,.22s border-color;
+    overflow:hidden;
   }
-  .preset.active{background:linear-gradient(180deg,rgba(225,29,46,.9),rgba(120,8,20,.9));border-color:rgba(255,140,150,.55);box-shadow:0 8px 20px rgba(225,29,46,.35);}
-  .preset small{display:block;font-weight:500;color:rgba(255,255,255,.6);font-size:10px;margin-top:2px;}
-
-  .eq-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
-  .eq-row label{width:52px;font-size:11px;color:var(--muted);letter-spacing:.5px;}
-  .eq-row output{width:42px;text-align:right;font-size:11px;color:#fff;font-variant-numeric:tabular-nums;}
-  input[type=range]{
-    -webkit-appearance:none;appearance:none;flex:1;height:6px;border-radius:999px;
-    background:linear-gradient(90deg,var(--ui-red),rgba(255,255,255,.25));
-    outline:none;
+  .tpl:hover{transform:translateY(-3px);}
+  .tpl.active{
+    border-color:#fff;
+    box-shadow:0 18px 50px rgba(225,29,46,.45), 0 0 0 2px rgba(255,255,255,.65), inset 0 1px 0 rgba(255,255,255,.95);
   }
-  input[type=range]::-webkit-slider-thumb{
-    -webkit-appearance:none;width:20px;height:20px;border-radius:50%;
-    background:radial-gradient(circle at 35% 30%,#fff,#c9c9d2 45%,#6a6a75);
-    border:1px solid rgba(255,255,255,.7);
-    box-shadow:0 3px 10px rgba(0,0,0,.6), 0 0 12px rgba(225,29,46,.6);
-    cursor:pointer;
+  .tpl.active::after{
+    content:"";position:absolute;inset:0;border-radius:28px;pointer-events:none;
+    background:linear-gradient(160deg,rgba(255,51,71,.25),transparent 60%);
   }
-  input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#ddd;border:1px solid #fff;}
+  .tpl .mock{
+    height:104px;border-radius:18px;margin-bottom:10px;
+    background:rgba(20,10,16,.35);
+    border:1px solid rgba(255,255,255,.25);
+    position:relative;overflow:hidden;
+    display:flex;align-items:center;justify-content:center;gap:6px;padding:10px;
+  }
+  .tpl .mock .art{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#3b2a33,#e11d2e);box-shadow:0 0 12px rgba(225,29,46,.5);}
+  .tpl .mock .lines{display:flex;flex-direction:column;gap:5px;flex:1;}
+  .tpl .mock .line{height:6px;border-radius:4px;background:rgba(255,255,255,.65);}
+  .tpl .mock .line.s{width:60%;opacity:.55;}
+  .tpl .mock .line.m{width:85%;}
+  .tpl .mock.center{flex-direction:column;}
+  .tpl .mock.center .lines{width:100%;align-items:center;}
+  .tpl .mock.center .line{width:70%;}
+  .tpl .mock.center .line.s{width:45%;}
+  .tpl .mock.reverse{flex-direction:row-reverse;}
+  .tpl .mock.mini .art{width:26px;height:26px;}
+  .tpl .name{font-size:13px;font-weight:800;}
+  .tpl .sub{font-size:10.5px;color:var(--muted);margin-top:2px;}
 
-  .fx-item{margin-bottom:14px;}
-  .fx-top{display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px;color:#e9e9f0;}
-  .fx-top b{color:var(--ui-red2);font-variant-numeric:tabular-nums;}
+  /* ==== Сцена плеера ==== */
+  .stage{display:grid;grid-template-columns:1fr;gap:18px;}
+  @media(min-width:860px){.stage{grid-template-columns:minmax(0,440px) minmax(0,1fr);align-items:start;}}
 
+  .player-pad{
+    position:relative;border-radius:34px;overflow:hidden;padding:26px;
+    background:rgba(10,6,12,.35);
+    border:1px solid rgba(255,255,255,.28);
+    box-shadow:0 30px 80px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.4);
+    min-height:520px;display:flex;align-items:center;justify-content:center;
+    background-size:cover;background-position:center;
+  }
+  .player-pad::before{
+    content:"";position:absolute;inset:0;
+    background:radial-gradient(75% 60% at 50% 35%, rgba(255,255,255,.10), transparent 60%),
+               linear-gradient(180deg,rgba(0,0,0,.15),rgba(0,0,0,.65));
+    pointer-events:none;z-index:1;
+  }
+  .player-pad .pad-noise{
+    position:absolute;inset:0;pointer-events:none;z-index:2;opacity:.12;
+    background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.7) 0 1px,transparent 1px 3px);
+    mix-blend-mode:overlay;
+  }
+
+  /* Сама карточка плеера */
+  .player-card{
+    position:relative;z-index:3;width:100%;max-width:360px;padding:16px 16px 14px;
+    border-radius:30px;
+    border:1px solid rgba(255,255,255,.6);
+    background:linear-gradient(160deg,rgba(255,255,255,.28),rgba(255,255,255,.08) 30%,rgba(255,255,255,.02) 55%,rgba(255,255,255,.12) 82%,rgba(255,255,255,.04));
+    backdrop-filter:blur(9px) saturate(185%) contrast(110%);
+    -webkit-backdrop-filter:blur(9px) saturate(185%) contrast(110%);
+    box-shadow:
+      0 34px 90px rgba(0,0,0,.7),
+      inset 0 1px 0 rgba(255,255,255,.98),
+      inset 0 -1px 0 rgba(255,255,255,.25),
+      inset 1px 0 0 rgba(255,255,255,.35),
+      inset -1px 0 0 rgba(255,255,255,.25);
+    animation:floatCard 7s ease-in-out infinite;
+    transition:transform .3s ease, border-radius .3s ease;
+  }
+  @keyframes floatCard{0%,100%{transform:translateY(0);}50%{transform:translateY(-6px);}}
+  .player-card::before{
+    content:"";position:absolute;left:0;right:0;top:0;height:42%;pointer-events:none;
+    background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.08) 60%,transparent);
+    mix-blend-mode:screen;opacity:.7;border-radius:30px 30px 0 0;
+  }
+  .player-card .shine{position:absolute;inset:-60% -80%;z-index:4;pointer-events:none;}
+
+  .pc-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+  .pc-circle{
+    width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    border:1px solid rgba(255,255,255,.5);
+    background:linear-gradient(160deg,rgba(255,255,255,.35),rgba(255,255,255,.06));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.9), 0 4px 14px rgba(0,0,0,.4);
+    font-size:12px;color:#fff;cursor:pointer;
+  }
+  .pc-album{text-align:center;line-height:1.2;}
+  .pc-album small{display:block;font-size:8.5px;letter-spacing:1.4px;color:rgba(255,255,255,.65);text-transform:uppercase;}
+  .pc-album b{font-size:12px;letter-spacing:.6px;}
+
+  .pc-main{display:flex;gap:12px;align-items:center;margin:10px 0 8px;}
+  .pc-main.centered{flex-direction:column;text-align:center;}
+  .pc-main.centered .pc-meta{align-items:center;}
+  .pc-main.centered .chips-row{justify-content:center;}
+  .pc-main.reversed{flex-direction:row-reverse;}
+  .pc-cover{
+    width:62px;height:62px;border-radius:16px;object-fit:cover;flex:none;
+    border:1px solid rgba(255,255,255,.75);
+    box-shadow:0 8px 24px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.7);
+    background:linear-gradient(135deg,#3b2a33,#e11d2e);
+  }
+  .pc-main.centered .pc-cover{width:74px;height:74px;}
+  .pc-main.mini .pc-cover{width:38px;height:38px;border-radius:12px;}
+  .pc-meta{flex:1;min-width:0;display:flex;flex-direction:column;}
+  .pc-title{font-size:20px;font-weight:900;line-height:1.1;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 12px rgba(0,0,0,.55);}
+  .pc-main.centered .pc-title{font-size:19px;}
+  .pc-artist{font-size:11.5px;color:rgba(255,255,255,.85);display:flex;align-items:center;gap:5px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .pc-verified{width:13px;height:13px;border-radius:50%;background:var(--card-accent);display:inline-flex;align-items:center;justify-content:center;font-size:8px;color:#fff;flex:none;box-shadow:0 0 10px var(--card-accent);}
+  .chips-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;}
+  .chip{
+    font-size:9.5px;padding:4px 9px;border-radius:999px;
+    background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.34);
+    color:rgba(255,255,255,.95);backdrop-filter:blur(8px);white-space:nowrap;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.5);
+  }
+  .chip.accent{background:color-mix(in srgb, var(--card-accent) 45%, transparent);border-color:color-mix(in srgb, var(--card-accent) 70%, white 10%);}
+
+  /* экшн-кнопки + и сердце как на скрине */
+  .pc-actions{display:flex;gap:8px;margin:10px 0 8px;}
+  .pc-act{
+    width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    border:1px solid rgba(255,255,255,.45);
+    background:linear-gradient(160deg,rgba(255,255,255,.28),rgba(255,255,255,.05));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.85), 0 4px 14px rgba(0,0,0,.4);
+    font-size:13px;cursor:pointer;
+  }
+
+  /* ==== РЕАЛЬНАЯ ВОЛНА ==== */
+  .wave-wrap{margin:8px 0 4px;}
+  .wave{
+    height:40px;display:flex;align-items:center;gap:2px;
+    position:relative;user-select:none;touch-action:none;cursor:pointer;
+    padding:0 2px;
+  }
+  .wave .bar{
+    display:block;flex:1;min-width:2px;border-radius:2px;
+    background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,.35));
+    height:10%;opacity:.55;
+    transition:height .08s linear, background .15s linear, opacity .15s linear, box-shadow .15s;
+  }
+  .wave .bar.played{background:linear-gradient(180deg,#fff,var(--card-accent));opacity:1;box-shadow:0 0 10px var(--card-accent);}
+  .wave .bar.current{opacity:1;box-shadow:0 0 16px var(--card-accent),0 0 4px #fff;}
+  .wave.playing .bar.current{animation:curPulse .42s ease-in-out infinite alternate;}
+  @keyframes curPulse{from{transform:scaleY(.85);}to{transform:scaleY(1.12);}}
+  /* ручной ползунок поверх волны */
+  .wave-thumb{
+    position:absolute;top:50%;left:0%;width:22px;height:22px;border-radius:50%;
+    transform:translate(-50%,-50%);
+    background:radial-gradient(circle at 35% 30%,#fff,#d7d7e0 45%,#8a8a96);
+    border:1px solid rgba(255,255,255,.9);
+    box-shadow:0 4px 14px rgba(0,0,0,.65), 0 0 16px var(--card-accent);
+    pointer-events:none;z-index:5;
+  }
+  .times{display:flex;justify-content:space-between;font-size:9.5px;color:rgba(255,255,255,.78);font-variant-numeric:tabular-nums;margin:2px 2px 8px;}
+
+  .controls{display:flex;align-items:center;justify-content:space-between;margin:4px 0 8px;}
+  .ctrl{
+    width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.3);cursor:pointer;color:#fff;font-size:14px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.6);transition:.15s;
+  }
+  .ctrl:active{transform:scale(.92);}
+  .ctrl.play{
+    width:54px;height:54px;font-size:19px;
+    background:radial-gradient(circle at 35% 25%,#fff,#e9e9f0 55%,#a0a0aa);
+    color:#111;border:1px solid #fff;
+    box-shadow:0 12px 28px rgba(0,0,0,.6), 0 0 24px rgba(255,255,255,.45), inset 0 2px 0 #fff;
+  }
+  .pc-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;color:rgba(255,255,255,.85);}
+  .vol{display:flex;align-items:center;gap:6px;flex:1;}
+  .vol input{height:4px;}
+
+  /* водяной знак — строго твой лого */
+  .watermark{
+    position:absolute;z-index:5;height:24px;max-width:120px;object-fit:contain;opacity:.92;
+    filter:drop-shadow(0 2px 10px rgba(0,0,0,.8));pointer-events:none;
+    right:12px;bottom:10px;
+  }
+  .watermark.hidden{display:none;}
+
+  /* ==== Панель настроек справа ==== */
+  .side{display:flex;flex-direction:column;gap:14px;}
+  .panel{padding:18px;border-radius:28px;}
+  .panel-title{font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin:0 0 12px;display:flex;justify-content:space-between;align-items:center;}
+  .panel-title span{color:var(--ui-red2);}
   .field{margin-bottom:12px;}
-  .field label{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;}
+  .field label{display:block;font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;}
   .input{
-    width:100%;padding:12px 14px;border-radius:16px;border:1px solid var(--stroke);
-    background:rgba(255,255,255,.07);color:#fff;font-size:14px;outline:none;
-    backdrop-filter:blur(10px);
+    width:100%;padding:11px 14px;border-radius:15px;border:1px solid rgba(255,255,255,.35);
+    background:rgba(255,255,255,.08);color:#fff;font-size:13.5px;outline:none;
+    backdrop-filter:blur(10px);box-shadow:inset 0 1px 0 rgba(255,255,255,.4);
   }
   .input::placeholder{color:rgba(255,255,255,.35);}
   .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
 
-  .preview-stage{
-    position:relative;border-radius:30px;overflow:hidden;margin-bottom:14px;
-    border:1px solid rgba(255,255,255,.22);
-    box-shadow:0 25px 60px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.35);
-    background:#111 center/cover no-repeat;
-    min-height:480px;display:flex;align-items:center;justify-content:center;padding:22px;
-  }
-  .preview-stage::after{
-    content:"";position:absolute;inset:0;
-    background:radial-gradient(80% 60% at 50% 30%, rgba(255,255,255,.10), transparent 60%),
-               linear-gradient(180deg,rgba(0,0,0,.15),rgba(0,0,0,.55));
-    pointer-events:none;
-  }
-  .noise-overlay{
-    position:absolute;inset:0;pointer-events:none;opacity:.12;
-    background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.8) 0 1px,transparent 1px 3px);
-    mix-blend-mode:overlay;
-  }
-  .card{
-    width:100%;max-width:340px;padding:16px;border-radius:28px;position:relative;z-index:2;
-    background:linear-gradient(160deg,rgba(255,255,255,.26),rgba(255,255,255,.08) 50%,rgba(255,255,255,.03));
-    border:1px solid rgba(255,255,255,.38);
-    backdrop-filter:blur(26px) saturate(180%);
-    -webkit-backdrop-filter:blur(26px) saturate(180%);
-    box-shadow:0 30px 70px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.6), inset 0 -1px 0 rgba(255,255,255,.12);
-    transition:transform .25s ease, box-shadow .25s ease;
-  }
-  .card-top{display:flex;justify-content:space-between;align-items:center;font-size:9.5px;letter-spacing:1.4px;color:rgba(255,255,255,.78);text-transform:uppercase;margin-bottom:12px;}
-  .card-top .tg{opacity:.65;}
-  .track-row{display:flex;gap:12px;align-items:center;margin-bottom:12px;}
-  .cover{
-    width:62px;height:62px;border-radius:16px;object-fit:cover;flex:none;
-    border:1px solid rgba(255,255,255,.5);
-    box-shadow:0 8px 22px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.5);
-    background:linear-gradient(135deg,#333,#111);
-  }
-  .track-meta{flex:1;min-width:0;}
-  .track-title{font-size:19px;font-weight:800;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 10px rgba(0,0,0,.5);}
-  .track-artist{font-size:11.5px;color:rgba(255,255,255,.82);display:flex;align-items:center;gap:5px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .verified{width:13px;height:13px;border-radius:50%;background:var(--card-accent);display:inline-flex;align-items:center;justify-content:center;font-size:8px;color:#fff;flex:none;}
-  .chips-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;}
-  .chip{
-    font-size:9.5px;padding:4px 9px;border-radius:999px;
-    background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);
-    color:rgba(255,255,255,.92);backdrop-filter:blur(8px);white-space:nowrap;
-  }
-  .chip.accent{background:color-mix(in srgb, var(--card-accent) 40%, transparent);border-color:color-mix(in srgb, var(--card-accent) 70%, white 10%);}
-
-  /* === РЕАЛЬНАЯ ВОЛНА === */
-  .wave{
-    height:44px;display:flex;align-items:center;gap:2px;margin:10px 0 4px;
-    mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);
-    -webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);
-    position:relative;
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    border-radius:999px;padding:11px 17px;font-size:13px;font-weight:800;cursor:pointer;
+    border:1px solid rgba(255,255,255,.55);color:#fff;
+    background:linear-gradient(160deg,rgba(255,255,255,.35),rgba(255,255,255,.08));
+    backdrop-filter:blur(14px);
+    box-shadow:0 10px 26px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.9);
+    transition:.18s transform;
     user-select:none;
   }
-  .wave .bar{
-    display:block;flex:1;min-width:2px;border-radius:2px;
-    background:linear-gradient(180deg,#fff,rgba(255,255,255,.35));
-    height:10%;
-    transition:height .08s linear, background .15s linear, opacity .15s linear;
-    opacity:.55;
+  .btn:active{transform:scale(.96);}
+  .btn.primary{
+    background:linear-gradient(160deg,var(--ui-red2),#9e0c1a);
+    border-color:rgba(255,150,160,.85);
+    box-shadow:0 12px 30px rgba(225,29,46,.5), inset 0 1px 0 rgba(255,255,255,.75);
   }
-  .wave .bar.played{
-    background:linear-gradient(180deg,#fff,var(--card-accent));
-    opacity:1;
-    box-shadow:0 0 8px var(--card-accent);
-  }
-  .wave .bar.current{
-    opacity:1;
-    box-shadow:0 0 14px var(--card-accent), 0 0 4px #fff;
-  }
-  .wave.playing .bar.current{ animation:curPulse .4s ease-in-out infinite alternate; }
-  @keyframes curPulse{from{transform:scaleY(.85);}to{transform:scaleY(1.1);}}
+  .btn.ghost{background:rgba(255,255,255,.07);}
+  .btn.small{padding:8px 12px;font-size:12px;}
+  .btn.block{width:100%;}
 
-  .times{display:flex;justify-content:space-between;font-size:9.5px;color:rgba(255,255,255,.75);font-variant-numeric:tabular-nums;margin-bottom:8px;}
-  .controls{display:flex;align-items:center;justify-content:space-between;margin:6px 0 10px;}
-  .ctrl{
-    width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;
-    background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);cursor:pointer;color:#fff;font-size:14px;
-    backdrop-filter:blur(10px);transition:.15s;
+  .presets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+  .preset{
+    padding:10px 8px;border-radius:16px;text-align:center;font-size:11.5px;font-weight:800;cursor:pointer;
+    border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.07);transition:.2s;
   }
-  .ctrl:active{transform:scale(.92);}
-  .ctrl.play{
-    width:52px;height:52px;font-size:18px;
-    background:radial-gradient(circle at 35% 25%,#fff,#e6e6ee 55%,#9a9aa8);
-    color:#111;border:1px solid #fff;
-    box-shadow:0 10px 26px rgba(0,0,0,.55), 0 0 22px rgba(255,255,255,.35);
-  }
-  .progress-line{
-    position:relative;height:14px;border-radius:999px;background:rgba(255,255,255,.14);margin:2px 0 10px;cursor:pointer;
-    border:1px solid rgba(255,255,255,.18);
-    touch-action:none;
-  }
-  .progress-line .track-fill{
-    position:absolute;left:0;top:0;bottom:0;width:0%;border-radius:999px;
-    background:linear-gradient(90deg,#fff,var(--card-accent));
-    box-shadow:0 0 12px var(--card-accent);
-    pointer-events:none;
-  }
-  .progress-line .thumb{
-    position:absolute;top:50%;left:0%;width:22px;height:22px;border-radius:50%;
-    transform:translate(-50%,-50%);
-    background:radial-gradient(circle at 35% 30%,#fff,#d7d7e0 45%,#8a8a96);
-    border:1px solid rgba(255,255,255,.8);
-    box-shadow:0 4px 12px rgba(0,0,0,.6), 0 0 14px var(--card-accent);
-    pointer-events:none;
-  }
-  .card-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;color:rgba(255,255,255,.8);}
-  .vol{display:flex;align-items:center;gap:6px;flex:1;}
-  .vol input{height:4px;}
-  .watermark{
-    position:absolute;right:12px;bottom:10px;z-index:3;
-    height:26px;max-width:120px;object-fit:contain;opacity:.92;
-    filter:drop-shadow(0 2px 8px rgba(0,0,0,.7));
-    pointer-events:none;
-  }
-  .watermark.hidden{display:none;}
+  .preset.active{background:linear-gradient(160deg,rgba(255,51,71,.9),rgba(120,8,20,.9));border-color:rgba(255,150,160,.8);box-shadow:0 8px 22px rgba(225,29,46,.4);}
+  .preset small{display:block;font-weight:500;color:rgba(255,255,255,.6);font-size:9.5px;margin-top:2px;}
 
-  .shine{
-    position:absolute;inset:-40% -60%;
-    background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.35) 50%,transparent 60%);
-    transform:translateX(-100%);
-    animation:shineMove 4.5s ease-in-out infinite;
-    pointer-events:none;z-index:4;mix-blend-mode:screen;
+  .eq-row{display:flex;align-items:center;gap:10px;margin-bottom:9px;}
+  .eq-row label{width:48px;font-size:10.5px;color:var(--muted);}
+  .eq-row output{width:40px;text-align:right;font-size:10.5px;font-variant-numeric:tabular-nums;}
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;flex:1;height:5px;border-radius:999px;
+    background:linear-gradient(90deg,var(--ui-red),rgba(255,255,255,.28));
+    outline:none;
   }
-  @keyframes shineMove{
-    0%,55%{transform:translateX(-100%);}
-    75%{transform:translateX(100%);}
-    100%{transform:translateX(100%);}
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:18px;height:18px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#fff,#d0d0da 45%,#70707a);
+    border:1px solid rgba(255,255,255,.85);
+    box-shadow:0 3px 10px rgba(0,0,0,.6), 0 0 12px rgba(225,29,46,.55);
+    cursor:pointer;
   }
+  input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#ddd;border:1px solid #fff;}
 
-  .reveal{
-    opacity:0;transform:translateY(14px) scale(.985);
-    animation:revealIn .7s cubic-bezier(.22,1,.36,1) forwards;
-  }
-  @keyframes revealIn{to{opacity:1;transform:none;}}
-  .delay-1{animation-delay:.08s}.delay-2{animation-delay:.16s}.delay-3{animation-delay:.24s}
+  .fx-item{margin-bottom:12px;}
+  .fx-top{display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:5px;color:#eee;}
+  .fx-top b{color:var(--ui-red2);font-variant-numeric:tabular-nums;}
 
+  /* Нижний док */
   .dock{
-    position:fixed;left:50%;transform:translateX(-50%);bottom:14px;width:calc(100% - 28px);max-width:492px;
-    padding:10px 14px;display:flex;align-items:center;gap:10px;z-index:50;border-radius:26px;
+    position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:50;
+    width:calc(100% - 28px);max-width:460px;
+    padding:10px 12px;display:flex;align-items:center;gap:10px;border-radius:999px;
   }
-  .dock .mini-cover{width:42px;height:42px;border-radius:12px;object-fit:cover;border:1px solid rgba(255,255,255,.4);background:#222;flex:none;}
+  .dock .mini-cover{width:40px;height:40px;border-radius:50%;object-fit:cover;border:1px solid rgba(255,255,255,.6);background:#222;flex:none;box-shadow:0 0 16px rgba(225,29,46,.45);}
   .dock .mini-info{flex:1;min-width:0;}
-  .dock .mini-title{font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .dock .mini-title{font-size:12.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .dock .mini-sub{font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .dock .mini-btn{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,var(--ui-red2),#9e0c1a);border:1px solid rgba(255,255,255,.35);cursor:pointer;font-size:14px;box-shadow:0 6px 18px rgba(225,29,46,.45);flex:none;}
+  .dock .mini-btn{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,var(--ui-red2),#9e0c1a);border:1px solid rgba(255,255,255,.5);cursor:pointer;font-size:14px;box-shadow:0 6px 18px rgba(225,29,46,.45);flex:none;}
 
   .hidden{display:none !important;}
   .toast{
-    position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);
-    padding:11px 18px;border-radius:999px;font-size:12.5px;font-weight:600;
-    background:rgba(20,20,26,.92);border:1px solid var(--stroke);backdrop-filter:blur(16px);
+    position:fixed;left:50%;bottom:92px;transform:translateX(-50%) translateY(20px);
+    padding:11px 18px;border-radius:999px;font-size:12.5px;font-weight:700;
+    background:rgba(20,16,26,.92);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(16px);
     color:#fff;opacity:0;pointer-events:none;transition:.25s;z-index:200;
     box-shadow:0 12px 30px rgba(0,0,0,.6);
   }
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
   .file-hint{font-size:11px;color:var(--muted);margin-top:8px;text-align:center;}
   audio{display:none;}
+
+  .upload{padding:16px;margin-bottom:16px;text-align:center;}
+  .upload h2{margin:0 0 6px;font-size:16px;}
+  .upload p{margin:0 0 12px;color:var(--muted);font-size:12px;}
 </style>
 </head>
 <body>
+<div class="bg-fx"><div class="rain"></div>
+  <div class="cross" style="left:22%;top:18%"></div>
+  <div class="cross" style="left:78%;top:28%"></div>
+  <div class="cross" style="left:12%;top:68%"></div>
+  <div class="cross" style="left:86%;top:74%"></div>
+</div>
+
 <div class="app">
 
-  <div class="header glass reveal">
-    <div class="logo-wrap" onclick="switchTab('studio')">
-      <img id="logoImg" class="logo-img hidden" alt="CHIPS">
-      <div id="logoFallback" class="logo-fallback">CHIPS<span class="dot">.</span></div>
+  <!-- ВЕРХ -->
+  <div class="topbar">
+    <div class="brand" onclick="switchTab('studio')">
+      <img id="brandLogo" class="brand-logo hidden" alt="logo">
+      <div id="brandFallback" class="brand-text">LIQUID MUSIC<small>STUDIO</small></div>
     </div>
-    <div class="badge">LIQUID AUDIO STUDIO</div>
+    <div class="top-actions">
+      <div class="pill ghost" id="clockPill">13:31</div>
+      <div class="pill" onclick="document.getElementById('logoInput').click()">🖼 Логотип</div>
+      <div class="pill" onclick="switchTab('studio')">🎛 Студия</div>
+      <input type="file" id="logoInput" accept="image/*" class="hidden">
+    </div>
   </div>
 
-  <div class="upload glass reveal delay-1">
-    <h2>Загрузи свой трек</h2>
-    <p>MP3 / WAV / OGG / M4A — всё обрабатывается прямо в браузере</p>
+  <!-- ЗАГРУЗКА АУДИО -->
+  <div class="upload glass">
+    <div class="shine"></div>
+    <h2>Загрузи трек</h2>
+    <p>MP3 / WAV / OGG / M4A — обработка и волна в браузере</p>
     <input type="file" id="audioInput" accept="audio/*" class="hidden">
     <button class="btn primary" onclick="document.getElementById('audioInput').click()">＋ Выбрать аудио</button>
     <div class="file-hint" id="fileHint">Файл ещё не выбран</div>
   </div>
 
-  <div class="tabs glass reveal delay-2">
-    <div class="tab active" data-tab="studio" onclick="switchTab('studio')">Студия</div>
-    <div class="tab" data-tab="design" onclick="switchTab('design')">Оформление</div>
-    <div class="tab" data-tab="export" onclick="switchTab('export')">Экспорт</div>
+  <!-- Вкладки -->
+  <div class="top-actions" style="justify-content:center;margin-bottom:14px;">
+    <div class="pill active" data-tab="studio" onclick="switchTab('studio')">Шаблоны</div>
+    <div class="pill ghost" data-tab="effects" onclick="switchTab('effects')">Эффекты</div>
+    <div class="pill ghost" data-tab="design" onclick="switchTab('design')">Оформление</div>
+    <div class="pill ghost" data-tab="export" onclick="switchTab('export')">Экспорт</div>
   </div>
 
+  <!-- СТУДИЯ / ШАБЛОНЫ -->
   <div id="tab-studio">
-    <div class="section glass reveal delay-3">
-      <div class="section-title">Готовые шаблоны <span class="count">FX</span></div>
-      <div class="presets" id="presets"></div>
+    <div class="hero glass">
+      <div class="shine"></div>
+      <div>
+        <div class="hero-time" id="heroTime">13:31</div>
+        <div class="hero-date" id="heroDate">воскресенье, 21 декабря</div>
+      </div>
+      <div class="hero-title">
+        <h1>Студия</h1>
+        <p>Выберите шаблон плеера</p>
+      </div>
     </div>
 
-    <div class="section glass reveal">
-      <div class="section-title">Гибкий эквалайзер <span class="count">EQ</span></div>
-      <div id="eqContainer"></div>
-      <button class="btn ghost small block" style="margin-top:8px" onclick="resetEQ()">Сбросить эквалайзер</button>
-    </div>
+    <div class="tpl-grid" id="tplGrid"></div>
+  </div>
 
-    <div class="section glass reveal">
-      <div class="section-title">Тонкая настройка эффектов</div>
-      <div class="fx-item">
-        <div class="fx-top"><span>Скорость (Speed)</span><b id="speedVal">1.00x</b></div>
-        <input type="range" id="speed" min="0.60" max="1.60" step="0.01" value="1.00">
-      </div>
-      <div class="fx-item">
-        <div class="fx-top"><span>Реверб (Reverb)</span><b id="reverbVal">0%</b></div>
-        <input type="range" id="reverb" min="0" max="100" step="1" value="0">
-      </div>
-      <div class="fx-item">
-        <div class="fx-top"><span>Бас-буст (Low Shelf)</span><b id="bassVal">0 dB</b></div>
-        <input type="range" id="bass" min="-12" max="18" step="1" value="0">
-      </div>
-      <div class="fx-item">
-        <div class="fx-top"><span>Громкость (Gain)</span><b id="gainVal">0 dB</b></div>
-        <input type="range" id="gain" min="-12" max="12" step="1" value="0">
+  <!-- ЭФФЕКТЫ -->
+  <div id="tab-effects" class="hidden">
+    <div class="stage">
+      <div class="side">
+        <div class="panel glass">
+          <div class="shine"></div>
+          <div class="panel-title">Шаблоны звука <span>FX</span></div>
+          <div class="presets" id="presets"></div>
+        </div>
+        <div class="panel glass">
+          <div class="shine"></div>
+          <div class="panel-title">Эквалайзер <span>EQ</span></div>
+          <div id="eqContainer"></div>
+          <button class="btn ghost small block" style="margin-top:6px" onclick="resetEQ()">Сбросить EQ</button>
+        </div>
+        <div class="panel glass">
+          <div class="shine"></div>
+          <div class="panel-title">Тонкая настройка</div>
+          <div class="fx-item">
+            <div class="fx-top"><span>Скорость</span><b id="speedVal">1.00x</b></div>
+            <input type="range" id="speed" min="0.60" max="1.60" step="0.01" value="1.00">
+          </div>
+          <div class="fx-item">
+            <div class="fx-top"><span>Реверб</span><b id="reverbVal">0%</b></div>
+            <input type="range" id="reverb" min="0" max="100" step="1" value="0">
+          </div>
+          <div class="fx-item">
+            <div class="fx-top"><span>Бас-буст</span><b id="bassVal">0 dB</b></div>
+            <input type="range" id="bass" min="-12" max="18" step="1" value="0">
+          </div>
+          <div class="fx-item">
+            <div class="fx-top"><span>Громкость</span><b id="gainVal">0 dB</b></div>
+            <input type="range" id="gain" min="-12" max="12" step="1" value="0">
+          </div>
+        </div>
       </div>
     </div>
   </div>
 
+  <!-- ОФОРМЛЕНИЕ -->
   <div id="tab-design" class="hidden">
-    <div class="preview-stage reveal" id="previewStage">
-      <div class="noise-overlay"></div>
-      <div class="card" id="songCard">
-        <div class="shine"></div>
-        <div class="card-top">
-          <span id="cardAlbum">ALBUM</span>
-          <span class="tg">CHIPS STUDIO</span>
+    <div class="stage">
+      <div class="side">
+        <div class="panel glass">
+          <div class="shine"></div>
+          <div class="panel-title">Данные трека</div>
+          <div class="field"><label>Название</label><input class="input" id="inTitle" value="" placeholder="Название песни"></div>
+          <div class="field"><label>Автор</label><input class="input" id="inArtist" value="" placeholder="Исполнитель"></div>
+          <div class="row2">
+            <div class="field"><label>Альбом</label><input class="input" id="inAlbum" value="" placeholder="Альбом"></div>
+            <div class="field"><label>Жанр</label><input class="input" id="inGenre" value="" placeholder="PHONK"></div>
+          </div>
+          <div class="field"><label>Второй чип</label><input class="input" id="inEffectChip" value="" placeholder="SLOWED + REVERB"></div>
+          <div class="row2">
+            <div class="field">
+              <label>Обложка</label>
+              <input type="file" id="coverInput" accept="image/*" class="hidden">
+              <button class="btn ghost small block" onclick="document.getElementById('coverInput').click()">Загрузить</button>
+            </div>
+            <div class="field">
+              <label>Фон</label>
+              <input type="file" id="bgInput" accept="image/*" class="hidden">
+              <button class="btn ghost small block" onclick="document.getElementById('bgInput').click()">Загрузить</button>
+            </div>
+          </div>
         </div>
-        <div class="track-row">
-          <img id="cardCover" class="cover" alt="cover">
-          <div class="track-meta">
-            <div class="track-title" id="cardTitle">БЕЗ НАЗВАНИЯ</div>
-            <div class="track-artist"><span id="cardArtist">ИСПОЛНИТЕЛЬ</span> <span class="verified">✓</span></div>
+
+        <div class="panel glass">
+          <div class="shine"></div>
+          <div class="panel-title">Материал стекла <span>GLASS</span></div>
+          <div class="presets" id="matPresets"></div>
+          <div class="fx-item" style="margin-top:12px">
+            <div class="fx-top"><span>Глянец (контраст/блик)</span><b id="glossVal">100%</b></div>
+            <input type="range" id="gloss" min="0" max="150" step="1" value="100">
+          </div>
+          <div class="fx-item">
+            <div class="fx-top"><span>Размытие фона</span><b id="blurVal">9px</b></div>
+            <input type="range" id="blur" min="0" max="30" step="1" value="9">
+          </div>
+          <div class="fx-item">
+            <div class="fx-top"><span>Радиус карточки</span><b id="radiusVal">30px</b></div>
+            <input type="range" id="radius" min="10" max="48" step="1" value="30">
+          </div>
+          <div class="field">
+            <label>Акцентный цвет (только карточка)</label>
+            <input type="color" id="inAccent" value="#ff3347" class="input" style="height:42px;padding:4px">
+          </div>
+        </div>
+
+        <div class="panel glass">
+          <div class="shine"></div>
+          <div class="panel-title">Водяной знак (твой лого)</div>
+          <button class="btn ghost small block" onclick="document.getElementById('logoInput').click()">Загрузить логотип</button>
+          <div class="fx-item" style="margin-top:12px">
+            <div class="fx-top"><span>Размер</span><b id="wmSizeVal">24px</b></div>
+            <input type="range" id="wmSize" min="14" max="80" step="1" value="24">
+          </div>
+          <div class="fx-item">
+            <div class="fx-top"><span>Прозрачность</span><b id="wmOpacityVal">92%</b></div>
+            <input type="range" id="wmOpacity" min="20" max="100" step="1" value="92">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ЭКСПОРТ -->
+  <div id="tab-export" class="hidden">
+    <div class="panel glass">
+      <div class="shine"></div>
+      <div class="panel-title">Экспорт</div>
+      <p style="font-size:12.5px;color:var(--muted);line-height:1.5;margin:0 0 14px">
+        Видео рендерится в реальном времени (canvas + MediaRecorder) со звуком и эффектами, с проявлением дизайна, бликом, реальной волной и твоим лого-водяным знаком.
+      </p>
+      <button class="btn primary block" style="margin-bottom:10px" onclick="exportVideo()">🎬 Скачать видео (WebM)</button>
+      <button class="btn ghost block" style="margin-bottom:10px" onclick="exportAudio()">🎵 Скачать аудио (WAV)</button>
+      <button class="btn ghost block" onclick="exportCardImage()">🖼 Скачать карточку (PNG)</button>
+      <div class="file-hint" id="exportHint" style="margin-top:12px"></div>
+    </div>
+    <div class="panel glass">
+      <div class="shine"></div>
+      <div class="panel-title">Параметры</div>
+      <div id="summary" style="font-size:12.5px;line-height:1.7;color:#dcdce6"></div>
+    </div>
+  </div>
+
+  <!-- ПЛЕЕР-СЦЕНА (всегда видна) -->
+  <div class="stage" style="margin-top:18px">
+    <div class="player-pad" id="previewStage">
+      <div class="pad-noise"></div>
+      <div class="player-card" id="songCard">
+        <div class="shine"></div>
+        <div class="pc-top">
+          <div class="pc-circle">⌄</div>
+          <div class="pc-album">
+            <small>воспроизводится из альбома</small>
+            <b id="cardAlbum">ALBUM</b>
+          </div>
+          <div class="pc-circle">⋯</div>
+        </div>
+        <div class="pc-main" id="pcMain">
+          <img id="cardCover" class="pc-cover" alt="cover">
+          <div class="pc-meta">
+            <div class="pc-title" id="cardTitle">БЕЗ НАЗВАНИЯ</div>
+            <div class="pc-artist"><span id="cardArtist">ИСПОЛНИТЕЛЬ</span> <span class="pc-verified">✓</span></div>
             <div class="chips-row">
+              <span class="chip">🎚 Lossless</span>
               <span class="chip" id="cardGenre">GENRE</span>
               <span class="chip accent" id="cardEffect">NORMAL</span>
             </div>
           </div>
         </div>
-        <div class="wave" id="wave"></div>
-        <div class="times"><span id="curTime">0:00</span><span id="durTime">0:00</span></div>
+        <div class="pc-actions">
+          <div class="pc-act">＋</div>
+          <div class="pc-act">♡</div>
+        </div>
+        <div class="wave-wrap">
+          <div class="wave" id="wave"></div>
+          <div class="times"><span id="curTime">0:00</span><span id="durTime">0:00</span></div>
+        </div>
         <div class="controls">
           <div class="ctrl" onclick="seekBy(-5)">⏮</div>
           <div class="ctrl play" id="playBtnCard" onclick="togglePlay()">▶</div>
           <div class="ctrl" onclick="seekBy(5)">⏭</div>
         </div>
-        <div class="progress-line" id="progressLine">
-          <div class="track-fill" id="progressFill"></div>
-          <div class="thumb" id="progressThumb"></div>
-        </div>
-        <div class="card-bottom">
+        <div class="pc-bottom">
           <span>🔊</span>
           <div class="vol"><input type="range" id="volCard" min="0" max="1" step="0.01" value="0.9"></div>
-          <span>⋯</span>
+          <span>💬</span><span>☰</span>
         </div>
       </div>
       <img id="watermarkImg" class="watermark hidden" alt="watermark">
     </div>
-
-    <div class="section glass reveal">
-      <div class="section-title">Данные трека</div>
-      <div class="field">
-        <label>Название</label>
-        <input class="input" id="inTitle" value="" placeholder="Название песни">
-      </div>
-      <div class="field">
-        <label>Автор / Исполнитель</label>
-        <input class="input" id="inArtist" value="" placeholder="Исполнитель">
-      </div>
-      <div class="row2">
-        <div class="field">
-          <label>Альбом / Верхняя строка</label>
-          <input class="input" id="inAlbum" value="" placeholder="Альбом">
-        </div>
-        <div class="field">
-          <label>Жанр / Тег</label>
-          <input class="input" id="inGenre" value="" placeholder="PHONK">
-        </div>
-      </div>
-      <div class="row2">
-        <div class="field">
-          <label>Обложка</label>
-          <input type="file" id="coverInput" accept="image/*" class="hidden">
-          <button class="btn ghost small block" onclick="document.getElementById('coverInput').click()">Загрузить обложку</button>
-        </div>
-        <div class="field">
-          <label>Фон карточки</label>
-          <input type="file" id="bgInput" accept="image/*" class="hidden">
-          <button class="btn ghost small block" onclick="document.getElementById('bgInput').click()">Загрузить фон</button>
-        </div>
-      </div>
-      <div class="field">
-        <label>Второй чип (эффект)</label>
-        <input class="input" id="inEffectChip" value="" placeholder="SLOWED + REVERB">
-      </div>
-    </div>
-
-    <div class="section glass reveal">
-      <div class="section-title">Настройка оформления</div>
-      <div class="fx-item">
-        <div class="fx-top"><span>Радиус карточки</span><b id="cardRadiusVal">28px</b></div>
-        <input type="range" id="cardRadius" min="0" max="48" step="1" value="28">
-      </div>
-      <div class="fx-item">
-        <div class="fx-top"><span>Размытие (Blur)</span><b id="cardBlurVal">26px</b></div>
-        <input type="range" id="cardBlur" min="0" max="40" step="1" value="26">
-      </div>
-      <div class="fx-item">
-        <div class="fx-top"><span>Яркость стекла</span><b id="cardAlphaVal">0.26</b></div>
-        <input type="range" id="cardAlpha" min="0.05" max="0.6" step="0.01" value="0.26">
-      </div>
-      <div class="fx-item">
-        <div class="fx-top"><span>Размер карточки</span><b id="cardScaleVal">100%</b></div>
-        <input type="range" id="cardScale" min="80" max="120" step="1" value="100">
-      </div>
-      <div class="fx-item">
-        <div class="fx-top"><span>Наклон карточки</span><b id="cardTiltVal">0°</b></div>
-        <input type="range" id="cardTilt" min="-12" max="12" step="1" value="0">
-      </div>
-      <div class="fx-item">
-        <div class="fx-top"><span>Блеск (Shine)</span><b id="shineVal">вкл</b></div>
-        <input type="range" id="shineSpeed" min="0" max="10" step="1" value="4">
-      </div>
-      <div class="field">
-        <label>Акцентный цвет оформления (только карточка)</label>
-        <input type="color" id="inAccent" value="#ff3347" class="input" style="height:46px;padding:4px">
-      </div>
-      <div class="row2">
-        <div class="field">
-          <label>Цвет текста</label>
-          <input type="color" id="inTextColor" value="#ffffff" class="input" style="height:46px;padding:4px">
-        </div>
-        <div class="field">
-          <label>Прозрачность фона</label>
-          <input type="range" id="bgDim" min="0" max="90" step="1" value="35">
-        </div>
-      </div>
-    </div>
-
-    <div class="section glass reveal">
-      <div class="section-title">Водяной знак (твой лого)</div>
-      <input type="file" id="logoInput" accept="image/*" class="hidden">
-      <button class="btn ghost small block" onclick="document.getElementById('logoInput').click()">Загрузить логотип</button>
-      <div class="fx-item" style="margin-top:12px">
-        <div class="fx-top"><span>Размер водяного знака</span><b id="wmSizeVal">26px</b></div>
-        <input type="range" id="wmSize" min="14" max="90" step="1" value="26">
-      </div>
-      <div class="fx-item">
-        <div class="fx-top"><span>Прозрачность водяного знака</span><b id="wmOpacityVal">92%</b></div>
-        <input type="range" id="wmOpacity" min="20" max="100" step="1" value="92">
-      </div>
-      <div class="row2">
-        <div class="field">
-          <label>Позиция по X</label>
-          <input type="range" id="wmX" min="0" max="100" step="1" value="95">
-        </div>
-        <div class="field">
-          <label>Позиция по Y</label>
-          <input type="range" id="wmY" min="0" max="100" step="1" value="94">
-        </div>
-      </div>
-    </div>
   </div>
-
-  <div id="tab-export" class="hidden">
-    <div class="section glass reveal">
-      <div class="section-title">Экспорт результата</div>
-      <p style="font-size:12.5px;color:var(--muted);margin:0 0 14px;line-height:1.5">
-        Видео рендерится в реальном времени (canvas + MediaRecorder) со звуком из студии: скорость, реверб, бас, EQ и оформление с анимацией проявления и блеска. Волна рисуется по реальным пикам трека.
-      </p>
-      <button class="btn primary block" style="margin-bottom:10px" onclick="exportVideo()">🎬 Скачать видео (WebM)</button>
-      <button class="btn ghost block" style="margin-bottom:10px" onclick="exportAudio()">🎵 Скачать аудио (WAV)</button>
-      <button class="btn ghost block" onclick="exportCardImage()">🖼 Скачать оформление (PNG)</button>
-      <div class="file-hint" id="exportHint" style="margin-top:12px"></div>
-    </div>
-
-    <div class="section glass reveal">
-      <div class="section-title">Текущие параметры</div>
-      <div id="summary" style="font-size:12.5px;line-height:1.7;color:#dcdce6"></div>
-    </div>
-  </div>
-
 </div>
 
+<!-- ДОК -->
 <div class="dock glass">
+  <div class="shine"></div>
   <img id="dockCover" class="mini-cover" alt="cover">
   <div class="mini-info">
     <div class="mini-title" id="dockTitle">Трек не загружен</div>
@@ -525,10 +683,9 @@
 
 <script>
 /* ============================================================
-   CHIPS Audio Studio
+   LIQUID MUSIC — Studio (без регистрации)
    ============================================================ */
-
-const LOGO_URL = "logo.png"; // твой логотип в репо (необязательно, можно загрузить через UI)
+const LOGO_URL = "logo.png"; // твой логотип в репо (или загрузи через UI)
 
 const tg = window.Telegram?.WebApp;
 if (tg) { tg.ready(); tg.expand(); }
@@ -541,8 +698,6 @@ let audioCtx = null;
 let sourceNode = null, gainNode = null, bassNode = null, eqNodes = [], reverbNode = null, dryNode = null, wetNode = null, mediaDestNode = null;
 let isPlaying = false;
 let currentObjectUrl = null;
-
-// Реальные пики трека (0..1) для волны
 let peaks = [];
 const WAVE_BARS = 64;
 
@@ -566,6 +721,35 @@ const PRESETS = [
 ];
 let activePreset = 'normal';
 
+const TEMPLATES = [
+  { id:'split', name:'Split layout', sub:'обложка слева', cls:'' },
+  { id:'centered', name:'Centered artwork', sub:'обложка по центру', cls:'centered' },
+  { id:'reverse', name:'Reversed split', sub:'обложка справа', cls:'reversed' },
+  { id:'mini', name:'Mini artwork', sub:'компактный', cls:'mini' }
+];
+let activeTemplate = 'split';
+
+const MATERIALS = [
+  { id:'ice', name:'Ice', sub:'светлое стекло' },
+  { id:'obsidian', name:'Obsidian', sub:'чёрный глянец' },
+  { id:'crimson', name:'Crimson', sub:'красный глянец' },
+  { id:'pearl', name:'Pearl', sub:'перламутр' }
+];
+let activeMaterial = 'ice';
+
+/* ---------- Часы ---------- */
+function updateClock(){
+  const d = new Date();
+  const hh = String(d.getHours()).padStart(2,'0');
+  const mm = String(d.getMinutes()).padStart(2,'0');
+  $('clockPill').textContent = hh+':'+mm;
+  $('heroTime').textContent = hh+':'+mm;
+  const days = ['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
+  const months = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+  $('heroDate').textContent = days[d.getDay()] + ', ' + d.getDate() + ' ' + months[d.getMonth()];
+}
+setInterval(updateClock, 30000);
+
 /* ---------- Реальные пики ---------- */
 function computePeaks(buffer, bars = WAVE_BARS){
   const out = new Array(bars).fill(0);
@@ -573,17 +757,14 @@ function computePeaks(buffer, bars = WAVE_BARS){
   const len = buffer.length;
   const step = Math.floor(len / bars);
   if(step < 1) return out;
-
   const chans = [];
   for(let c=0;c<chCount;c++) chans.push(buffer.getChannelData(c));
-
   let maxPeak = 0;
   for(let b=0;b<bars;b++){
-    const start = b * step;
-    const end = Math.min(len, start + step);
+    const start = b*step;
+    const end = Math.min(len, start+step);
     let peak = 0;
-    // берём с шагом, чтобы не тормозило на длинных файлах
-    const sampleStep = Math.max(1, Math.floor((end - start) / 400));
+    const sampleStep = Math.max(1, Math.floor((end-start)/400));
     for(let c=0;c<chCount;c++){
       const data = chans[c];
       for(let i=start;i<end;i+=sampleStep){
@@ -594,14 +775,8 @@ function computePeaks(buffer, bars = WAVE_BARS){
     out[b] = peak;
     if(peak > maxPeak) maxPeak = peak;
   }
-  // нормализация
-  if(maxPeak > 0){
-    for(let b=0;b<bars;b++) out[b] = Math.min(1, out[b] / maxPeak);
-  }
-  // лёгкая компрессия снизу, чтобы тихие места были видны
-  for(let b=0;b<bars;b++){
-    out[b] = Math.pow(out[b], 0.7);
-  }
+  if(maxPeak > 0) for(let b=0;b<bars;b++) out[b] = Math.min(1, out[b]/maxPeak);
+  for(let b=0;b<bars;b++) out[b] = Math.pow(out[b], 0.7);
   return out;
 }
 
@@ -612,6 +787,7 @@ function buildWave(){
     const h = peaks.length ? Math.max(6, peaks[i]*100) : 8;
     html += `<span class="bar" data-i="${i}" style="height:${h}%"></span>`;
   }
+  html += `<div class="wave-thumb" id="waveThumb"></div>`;
   wave.innerHTML = html;
   updateWaveProgress();
 }
@@ -621,15 +797,86 @@ function updateWaveProgress(){
   const bars = wave.querySelectorAll('.bar');
   const dur = audio.duration || 0;
   const cur = audio.currentTime || 0;
-  const pct = dur ? cur / dur : 0;
+  const pct = dur ? cur/dur : 0;
   const idx = Math.floor(pct * bars.length);
-  bars.forEach((b, i) => {
+  bars.forEach((b,i)=>{
     b.classList.toggle('played', i < idx);
     b.classList.toggle('current', i === idx && isPlaying);
   });
+  const thumb = $('waveThumb');
+  if(thumb) thumb.style.left = (pct*100)+'%';
 }
 
-/* ---------- UI Build ---------- */
+/* ---------- Шаблоны плеера ---------- */
+function buildTemplates(){
+  const grid = $('tplGrid');
+  grid.innerHTML = TEMPLATES.map(t => `
+    <div class="tpl ${t.id===activeTemplate?'active':''}" data-id="${t.id}">
+      <div class="mock ${t.cls}">
+        <div class="art"></div>
+        <div class="lines">
+          <div class="line m"></div>
+          <div class="line s"></div>
+          <div class="line"></div>
+        </div>
+      </div>
+      <div class="name">${t.name}</div>
+      <div class="sub">${t.sub}</div>
+    </div>
+  `).join('');
+  grid.querySelectorAll('.tpl').forEach(el => {
+    el.onclick = () => {
+      activeTemplate = el.dataset.id;
+      grid.querySelectorAll('.tpl').forEach(x=>x.classList.toggle('active', x.dataset.id===activeTemplate));
+      applyTemplate();
+      toast('Шаблон: ' + TEMPLATES.find(t=>t.id===activeTemplate).name);
+    };
+  });
+}
+function applyTemplate(){
+  const main = $('pcMain');
+  main.classList.remove('centered','reversed','mini');
+  const t = TEMPLATES.find(x=>x.id===activeTemplate);
+  if(t && t.cls) main.classList.add(t.cls);
+}
+
+/* ---------- Материалы стекла ---------- */
+function buildMaterials(){
+  const wrap = $('matPresets');
+  wrap.innerHTML = MATERIALS.map(m => `
+    <div class="preset ${m.id===activeMaterial?'active':''}" data-id="${m.id}">
+      ${m.name}<small>${m.sub}</small>
+    </div>
+  `).join('');
+  wrap.querySelectorAll('.preset').forEach(el => {
+    el.onclick = () => {
+      activeMaterial = el.dataset.id;
+      wrap.querySelectorAll('.preset').forEach(x=>x.classList.toggle('active', x.dataset.id===activeMaterial));
+      applyMaterial();
+      toast('Материал: ' + MATERIALS.find(m=>m.id===activeMaterial).name);
+    };
+  });
+  applyMaterial();
+}
+function applyMaterial(){
+  const card = $('songCard');
+  card.classList.remove('mat-ice','mat-obsidian','mat-crimson','mat-pearl');
+  if(activeMaterial==='ice'){
+    card.style.background = 'linear-gradient(160deg,rgba(255,255,255,.35),rgba(255,255,255,.10) 30%,rgba(255,255,255,.03) 55%,rgba(255,255,255,.12) 82%,rgba(255,255,255,.04))';
+    card.style.color = '#fff';
+  } else if(activeMaterial==='obsidian'){
+    card.style.background = 'linear-gradient(160deg,rgba(60,60,72,.6),rgba(10,10,14,.65) 45%,rgba(35,35,45,.35))';
+    card.style.color = '#fff';
+  } else if(activeMaterial==='crimson'){
+    card.style.background = 'linear-gradient(160deg,rgba(255,80,95,.35),rgba(90,6,16,.5) 45%,rgba(255,40,60,.12))';
+    card.style.color = '#fff';
+  } else {
+    card.style.background = 'linear-gradient(160deg,rgba(255,255,255,.72),rgba(240,230,255,.38) 45%,rgba(255,255,255,.18))';
+    card.style.color = '#151018';
+  }
+}
+
+/* ---------- Пресеты и EQ ---------- */
 function buildPresets(){
   const wrap = $('presets');
   wrap.innerHTML = PRESETS.map(p => `
@@ -637,9 +884,7 @@ function buildPresets(){
       ${p.name}<small>${p.sub}</small>
     </div>
   `).join('');
-  wrap.querySelectorAll('.preset').forEach(el => {
-    el.onclick = () => applyPreset(el.dataset.id);
-  });
+  wrap.querySelectorAll('.preset').forEach(el => el.onclick = () => applyPreset(el.dataset.id));
 }
 
 function buildEQ(){
@@ -655,7 +900,7 @@ function buildEQ(){
     inp.oninput = () => {
       const i = +inp.dataset.i;
       eqValues[i] = +inp.value;
-      $('eqOut'+i).textContent = (+inp.value > 0 ? '+' : '') + inp.value + ' dB';
+      $('eqOut'+i).textContent = (+inp.value>0?'+':'')+inp.value+' dB';
       applyLiveParams();
     };
   });
@@ -667,44 +912,41 @@ function buildSummary(){
     Шаблон: <b>${p.name}</b><br>
     Speed: <b>${(+$('speed').value).toFixed(2)}x</b><br>
     Reverb: <b>${$('reverb').value}%</b><br>
-    Bass Boost: <b>${$('bass').value} dB</b><br>
+    Bass: <b>${$('bass').value} dB</b><br>
     Gain: <b>${$('gain').value} dB</b><br>
-    EQ: <b>${eqValues.map(v=>v>0?'+'+v:v).join(' / ')}</b><br>
-    Волна: <b>${peaks.length ? 'из трека (реальные пики)' : '—'}</b>
+    Материал: <b>${MATERIALS.find(m=>m.id===activeMaterial).name}</b><br>
+    Волна: <b>${peaks.length ? 'реальные пики' : '—'}</b>
   `;
 }
 
-/* ---------- Логотип (только пользовательский) ---------- */
+/* ---------- Логотип (строго твой) ---------- */
 function setupLogo(){
-  const img = $('logoImg');
-  const fb = $('logoFallback');
+  const img = $('brandLogo');
+  const fb = $('brandFallback');
   const wm = $('watermarkImg');
 
-  const savedLogo = localStorage.getItem('chips_logo_data');
-  if(savedLogo){
-    img.src = savedLogo; img.classList.remove('hidden'); fb.classList.add('hidden');
-    wm.src = savedLogo; wm.classList.remove('hidden');
+  const saved = localStorage.getItem('chips_logo_data');
+  if(saved){
+    img.src = saved; img.classList.remove('hidden'); fb.classList.add('hidden');
+    wm.src = saved; wm.classList.remove('hidden');
     return;
   }
-
   const test = new Image();
   test.onload = () => {
-    img.src = LOGO_URL;
-    img.classList.remove('hidden');
-    fb.classList.add('hidden');
-    wm.src = LOGO_URL;
-    wm.classList.remove('hidden');
+    img.src = LOGO_URL; img.classList.remove('hidden'); fb.classList.add('hidden');
+    wm.src = LOGO_URL; wm.classList.remove('hidden');
   };
-  test.onerror = () => {
-    // остаётся текст-fallback только в шапке; водяной знак пустой до загрузки
-  };
+  test.onerror = () => { /* без лого — текст в шапке, водяного знака нет */ };
   test.src = LOGO_URL;
 }
 
-/* ---------- Tabs ---------- */
+/* ---------- Вкладки ---------- */
 function switchTab(name){
-  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab===name));
-  ['studio','design','export'].forEach(n => $('tab-'+n).classList.toggle('hidden', n!==name));
+  document.querySelectorAll('.pill[data-tab]').forEach(t => {
+    t.classList.toggle('active', t.dataset.tab===name);
+    t.classList.toggle('ghost', t.dataset.tab!==name);
+  });
+  ['studio','effects','design','export'].forEach(n => $('tab-'+n).classList.toggle('hidden', n!==name));
   if(name==='export') buildSummary();
 }
 
@@ -712,7 +954,7 @@ function switchTab(name){
 $('audioInput').addEventListener('change', async e => {
   const file = e.target.files[0];
   if(!file) return;
-  $('fileHint').textContent = `Загружается: ${file.name}`;
+  $('fileHint').textContent = 'Загружается: '+file.name;
 
   if(currentObjectUrl) URL.revokeObjectURL(currentObjectUrl);
   currentObjectUrl = URL.createObjectURL(file);
@@ -724,11 +966,9 @@ $('audioInput').addEventListener('change', async e => {
   audioBuffer = await ctx.decodeAudioData(arrBuf.slice(0));
   ctx.close();
 
-  // Реальные пики
   peaks = computePeaks(audioBuffer, WAVE_BARS);
   buildWave();
 
-  // НЕ подставляем TOXIC. Только имя файла, если поле пустое.
   const baseName = file.name.replace(/\.[^.]+$/,'');
   if(!$('inTitle').value.trim()) $('inTitle').value = baseName;
   updateMetaUI();
@@ -744,26 +984,18 @@ function ensureAudioContext(){
   if(!audioCtx){
     const AC = window.AudioContext || window.webkitAudioContext;
     audioCtx = new AC();
-
     gainNode = audioCtx.createGain();
     bassNode = audioCtx.createBiquadFilter();
-    bassNode.type = 'lowshelf';
-    bassNode.frequency.value = 120;
-
+    bassNode.type = 'lowshelf'; bassNode.frequency.value = 120;
     eqNodes = EQ_BANDS.map(b => {
       const f = audioCtx.createBiquadFilter();
-      f.type = b.type;
-      f.frequency.value = b.freq;
-      f.Q.value = 1.0;
+      f.type = b.type; f.frequency.value = b.freq; f.Q.value = 1;
       return f;
     });
-
     reverbNode = audioCtx.createConvolver();
     reverbNode.buffer = makeReverbImpulse(audioCtx, 2.2, 2.5);
-    dryNode = audioCtx.createGain();
-    wetNode = audioCtx.createGain();
-    dryNode.gain.value = 1;
-    wetNode.gain.value = 0;
+    dryNode = audioCtx.createGain(); dryNode.gain.value = 1;
+    wetNode = audioCtx.createGain(); wetNode.gain.value = 0;
 
     let prev = bassNode;
     eqNodes.forEach(n => { prev.connect(n); prev = n; });
@@ -774,37 +1006,28 @@ function ensureAudioContext(){
     wetNode.connect(gainNode);
     gainNode.connect(audioCtx.destination);
 
-    if (audioCtx.createMediaStreamDestination){
+    if(audioCtx.createMediaStreamDestination){
       mediaDestNode = audioCtx.createMediaStreamDestination();
       gainNode.connect(mediaDestNode);
     }
   }
 }
-
 function makeReverbImpulse(ctx, seconds, decay){
-  const rate = ctx.sampleRate;
-  const len = rate * seconds;
+  const rate = ctx.sampleRate, len = rate*seconds;
   const buf = ctx.createBuffer(2, len, rate);
   for(let ch=0; ch<2; ch++){
     const data = buf.getChannelData(ch);
-    for(let i=0;i<len;i++){
-      data[i] = (Math.random()*2-1) * Math.pow(1 - i/len, decay);
-    }
+    for(let i=0;i<len;i++) data[i] = (Math.random()*2-1)*Math.pow(1-i/len, decay);
   }
   return buf;
 }
-
 function setupPlayback(){
   ensureAudioContext();
-  if(sourceNode){
-    try{ sourceNode.stop(); }catch(e){}
-    try{ sourceNode.disconnect(); }catch(e){}
-  }
+  if(sourceNode){ try{sourceNode.stop();}catch(e){} try{sourceNode.disconnect();}catch(e){} }
   sourceNode = audioCtx.createMediaElementSource(audio);
   sourceNode.connect(bassNode);
   applyLiveParams();
 }
-
 function applyLiveParams(){
   if(!audioCtx) return;
   audio.playbackRate = +$('speed').value;
@@ -813,9 +1036,9 @@ function applyLiveParams(){
   audio.webkitPreservesPitch = false;
 
   bassNode.gain.setTargetAtTime(+$('bass').value, audioCtx.currentTime, 0.03);
-  eqNodes.forEach((n,i) => n.gain.setTargetAtTime(eqValues[i], audioCtx.currentTime, 0.03));
+  eqNodes.forEach((n,i)=> n.gain.setTargetAtTime(eqValues[i], audioCtx.currentTime, 0.03));
 
-  const rev = +$('reverb').value / 100;
+  const rev = +$('reverb').value/100;
   wetNode.gain.setTargetAtTime(rev, audioCtx.currentTime, 0.05);
   dryNode.gain.setTargetAtTime(1 - rev*0.45, audioCtx.currentTime, 0.05);
   gainNode.gain.setTargetAtTime(Math.pow(10, (+$('gain').value)/20), audioCtx.currentTime, 0.03);
@@ -828,36 +1051,21 @@ function applyLiveParams(){
   const p = PRESETS.find(x=>x.id===activePreset);
   $('cardEffect').textContent = ($('inEffectChip').value || p.name).toUpperCase();
 }
-
 function applyPreset(id){
-  const p = PRESETS.find(x=>x.id===id);
-  if(!p) return;
+  const p = PRESETS.find(x=>x.id===id); if(!p) return;
   activePreset = id;
-  $('speed').value = p.speed;
-  $('reverb').value = p.reverb;
-  $('bass').value = p.bass;
-  $('gain').value = p.gain;
+  $('speed').value = p.speed; $('reverb').value = p.reverb;
+  $('bass').value = p.bass; $('gain').value = p.gain;
   eqValues = p.eq.slice();
-  eqValues.forEach((v,i)=>{
-    $('eq'+i).value = v;
-    $('eqOut'+i).textContent = (v>0?'+':'')+v+' dB';
-  });
-  document.querySelectorAll('.preset').forEach(el=>el.classList.toggle('active', el.dataset.id===id));
-  applyLiveParams();
-  buildSummary();
-  toast('Шаблон: '+p.name);
+  eqValues.forEach((v,i)=>{ $('eq'+i).value=v; $('eqOut'+i).textContent=(v>0?'+':'')+v+' dB'; });
+  document.querySelectorAll('#presets .preset').forEach(el=>el.classList.toggle('active', el.dataset.id===id));
+  applyLiveParams(); buildSummary(); toast('Шаблон: '+p.name);
 }
-
 function resetEQ(){
   eqValues = new Array(EQ_BANDS.length).fill(0);
-  eqValues.forEach((v,i)=>{
-    $('eq'+i).value = 0;
-    $('eqOut'+i).textContent = '0 dB';
-  });
-  applyLiveParams();
-  toast('Эквалайзер сброшен');
+  eqValues.forEach((v,i)=>{ $('eq'+i).value=0; $('eqOut'+i).textContent='0 dB'; });
+  applyLiveParams(); toast('EQ сброшен');
 }
-
 ['speed','reverb','bass','gain'].forEach(id=>{
   $(id).addEventListener('input', ()=>{ applyLiveParams(); buildSummary(); });
 });
@@ -865,21 +1073,17 @@ function resetEQ(){
 /* ---------- Плеер ---------- */
 function togglePlay(){
   if(!audio.src){ toast('Сначала загрузи аудио'); return; }
-  if(audio.paused){
-    audioCtx?.resume();
-    audio.play();
-  } else audio.pause();
+  if(audio.paused){ audioCtx?.resume(); audio.play(); } else audio.pause();
 }
 function seekBy(sec){
   if(!audio.src) return;
-  audio.currentTime = Math.max(0, Math.min(audio.duration||0, audio.currentTime + sec));
+  audio.currentTime = Math.max(0, Math.min(audio.duration||0, audio.currentTime+sec));
 }
 audio.addEventListener('play', ()=>{ isPlaying=true; updatePlayUI(); updateWaveProgress(); });
 audio.addEventListener('pause', ()=>{ isPlaying=false; updatePlayUI(); updateWaveProgress(); });
 audio.addEventListener('timeupdate', ()=>{ updateProgress(); updateWaveProgress(); });
 audio.addEventListener('loadedmetadata', updateProgress);
 audio.addEventListener('ended', ()=>{ isPlaying=false; updatePlayUI(); updateWaveProgress(); });
-
 $('volCard').addEventListener('input', e=>{ audio.volume = +e.target.value; });
 
 function updatePlayUI(){
@@ -887,45 +1091,36 @@ function updatePlayUI(){
   document.querySelector('.dock .mini-btn').textContent = isPlaying ? '⏸' : '▶';
   $('wave').classList.toggle('playing', isPlaying);
 }
-
 function fmt(t){
   if(!isFinite(t)) return '0:00';
   const m = Math.floor(t/60), s = Math.floor(t%60);
   return m+':'+(s<10?'0':'')+s;
 }
-
 function updateProgress(){
-  const cur = audio.currentTime || 0;
-  const dur = audio.duration || 0;
+  const cur = audio.currentTime || 0, dur = audio.duration || 0;
   $('curTime').textContent = fmt(cur);
   $('durTime').textContent = fmt(dur);
-  const pct = dur ? (cur/dur*100) : 0;
-  $('progressFill').style.width = pct+'%';
-  $('progressThumb').style.left = pct+'%';
 }
 
-/* ---------- Ручная перемотка ---------- */
+/* ---------- Перемотка перетаскиванием по волне ---------- */
 (function setupScrub(){
-  const line = $('progressLine');
+  const wave = $('wave');
   let dragging = false;
-
   function pctFromEvent(e){
-    const rect = line.getBoundingClientRect();
+    const rect = wave.getBoundingClientRect();
     const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-    return Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    return Math.max(0, Math.min(1, (clientX - rect.left)/rect.width));
   }
   function seekToPct(pct){
     if(!audio.duration || !isFinite(audio.duration)) return;
     audio.currentTime = pct * audio.duration;
-    $('progressFill').style.width = (pct*100)+'%';
-    $('progressThumb').style.left = (pct*100)+'%';
     $('curTime').textContent = fmt(audio.currentTime);
     updateWaveProgress();
   }
   function down(e){
     if(!audio.src) return;
     dragging = true;
-    line.setPointerCapture?.(e.pointerId);
+    wave.setPointerCapture?.(e.pointerId);
     seekToPct(pctFromEvent(e));
     e.preventDefault();
   }
@@ -935,14 +1130,13 @@ function updateProgress(){
     e.preventDefault();
   }
   function up(){ dragging = false; }
-
-  line.addEventListener('pointerdown', down);
-  line.addEventListener('pointermove', move);
-  line.addEventListener('pointerup', up);
-  line.addEventListener('pointercancel', up);
-  line.addEventListener('touchstart', down, {passive:false});
-  line.addEventListener('touchmove', move, {passive:false});
-  line.addEventListener('touchend', up, {passive:false});
+  wave.addEventListener('pointerdown', down);
+  wave.addEventListener('pointermove', move);
+  wave.addEventListener('pointerup', up);
+  wave.addEventListener('pointercancel', up);
+  wave.addEventListener('touchstart', down, {passive:false});
+  wave.addEventListener('touchmove', move, {passive:false});
+  wave.addEventListener('touchend', up, {passive:false});
 })();
 
 /* ---------- Оформление ---------- */
@@ -954,75 +1148,41 @@ function updateMetaUI(){
   $('dockTitle').textContent = $('inTitle').value || 'Трек не загружен';
   $('dockSub').textContent = $('inArtist').value || 'Выбери аудиофайл';
 }
-['inTitle','inArtist','inAlbum','inGenre'].forEach(id=>{
-  $(id).addEventListener('input', updateMetaUI);
-});
+['inTitle','inArtist','inAlbum','inGenre'].forEach(id=> $(id).addEventListener('input', updateMetaUI));
 $('inEffectChip').addEventListener('input', ()=>{
   const p = PRESETS.find(x=>x.id===activePreset);
   $('cardEffect').textContent = ($('inEffectChip').value || p.name).toUpperCase();
 });
-
 $('inAccent').addEventListener('input', e=>{
   document.documentElement.style.setProperty('--card-accent', e.target.value);
-  // интерфейс --ui-red не трогаем!
+  document.documentElement.style.setProperty('--ui-red2', e.target.value);
 });
-$('inTextColor').addEventListener('input', e=>{
-  $('songCard').style.color = e.target.value;
-});
-$('bgDim').addEventListener('input', e=>{
-  const dim = e.target.value/100;
-  $('previewStage').style.backgroundColor = `rgba(0,0,0,${dim})`;
-  $('previewStage').style.backgroundBlendMode = 'multiply';
-});
-
 $('coverInput').addEventListener('change', e=>{
   const f = e.target.files[0]; if(!f) return;
   const url = URL.createObjectURL(f);
-  $('cardCover').src = url;
-  $('dockCover').src = url;
+  $('cardCover').src = url; $('dockCover').src = url;
 });
 $('bgInput').addEventListener('change', e=>{
   const f = e.target.files[0]; if(!f) return;
   const url = URL.createObjectURL(f);
   $('previewStage').style.backgroundImage = `url(${url})`;
 });
-
-$('cardRadius').addEventListener('input', e=>{
-  $('songCard').style.borderRadius = e.target.value+'px';
-  $('cardRadiusVal').textContent = e.target.value+'px';
-});
-$('cardBlur').addEventListener('input', e=>{
-  $('songCard').style.backdropFilter = `blur(${e.target.value}px) saturate(180%)`;
-  $('songCard').style.webkitBackdropFilter = `blur(${e.target.value}px) saturate(180%)`;
-  $('cardBlurVal').textContent = e.target.value+'px';
-});
-$('cardAlpha').addEventListener('input', e=>{
-  const a = e.target.value;
-  $('songCard').style.background = `linear-gradient(160deg,rgba(255,255,255,${a}),rgba(255,255,255,${a*0.35}) 50%,rgba(255,255,255,${a*0.12}))`;
-  $('cardAlphaVal').textContent = a;
-});
-$('cardScale').addEventListener('input', e=>{
-  const s = e.target.value/100;
-  $('songCard').style.transform = `scale(${s}) rotate(${($('cardTilt').value)}deg)`;
-  $('cardScaleVal').textContent = e.target.value+'%';
-});
-$('cardTilt').addEventListener('input', e=>{
-  const s = +$('cardScale').value/100;
-  $('songCard').style.transform = `scale(${s}) rotate(${e.target.value}deg)`;
-  $('cardTiltVal').textContent = e.target.value+'°';
-});
-$('shineSpeed').addEventListener('input', e=>{
+$('gloss').addEventListener('input', e=>{
   const v = +e.target.value;
-  const shine = document.querySelector('.shine');
-  if(v === 0){
-    shine.style.animation = 'none';
-    shine.style.opacity = '0';
-    $('shineVal').textContent = 'выкл';
-  } else {
-    shine.style.opacity = '1';
-    shine.style.animation = `shineMove ${8 - Math.min(v,8)*0.6}s ease-in-out infinite`;
-    $('shineVal').textContent = 'вкл';
-  }
+  const card = $('songCard');
+  card.style.backdropFilter = `blur(${$('blur').value}px) saturate(${150 + v*0.7}%) contrast(${100 + v*0.25}%)`;
+  card.style.webkitBackdropFilter = card.style.backdropFilter;
+  $('glossVal').textContent = v+'%';
+});
+$('blur').addEventListener('input', e=>{
+  const card = $('songCard');
+  card.style.backdropFilter = `blur(${e.target.value}px) saturate(${150 + (+$('gloss').value)*0.7}%) contrast(${100 + (+$('gloss').value)*0.25}%)`;
+  card.style.webkitBackdropFilter = card.style.backdropFilter;
+  $('blurVal').textContent = e.target.value+'px';
+});
+$('radius').addEventListener('input', e=>{
+  $('songCard').style.borderRadius = e.target.value+'px';
+  $('radiusVal').textContent = e.target.value+'px';
 });
 
 /* ---------- Водяной знак ---------- */
@@ -1032,33 +1192,14 @@ $('logoInput').addEventListener('change', e=>{
   reader.onload = () => {
     const url = reader.result;
     try{ localStorage.setItem('chips_logo_data', url); }catch(err){}
-    $('logoImg').src = url;
-    $('logoImg').classList.remove('hidden');
-    $('logoFallback').classList.add('hidden');
-    $('watermarkImg').src = url;
-    $('watermarkImg').classList.remove('hidden');
+    $('brandLogo').src = url; $('brandLogo').classList.remove('hidden'); $('brandFallback').classList.add('hidden');
+    $('watermarkImg').src = url; $('watermarkImg').classList.remove('hidden');
     toast('Логотип загружен');
   };
   reader.readAsDataURL(f);
 });
-$('wmSize').addEventListener('input', e=>{
-  $('watermarkImg').style.height = e.target.value+'px';
-  $('wmSizeVal').textContent = e.target.value+'px';
-});
-$('wmOpacity').addEventListener('input', e=>{
-  $('watermarkImg').style.opacity = e.target.value/100;
-  $('wmOpacityVal').textContent = e.target.value+'%';
-});
-$('wmX').addEventListener('input', e=>{
-  $('watermarkImg').style.left = e.target.value+'%';
-  $('watermarkImg').style.right = 'auto';
-  $('watermarkImg').style.transform = 'translateX(-100%)';
-});
-$('wmY').addEventListener('input', e=>{
-  $('watermarkImg').style.top = e.target.value+'%';
-  $('watermarkImg').style.bottom = 'auto';
-  $('watermarkImg').style.transform = `translate(-100%, -100%)`;
-});
+$('wmSize').addEventListener('input', e=>{ $('watermarkImg').style.height = e.target.value+'px'; $('wmSizeVal').textContent = e.target.value+'px'; });
+$('wmOpacity').addEventListener('input', e=>{ $('watermarkImg').style.opacity = e.target.value/100; $('wmOpacityVal').textContent = e.target.value+'%'; });
 
 /* ---------- Экспорт WAV ---------- */
 async function exportAudio(){
@@ -1067,407 +1208,316 @@ async function exportAudio(){
   const AC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
   const speed = +$('speed').value;
   const rate = audioBuffer.sampleRate;
-  const outLength = Math.ceil(audioBuffer.length / speed);
+  const outLength = Math.ceil(audioBuffer.length/speed);
   const offlineCtx = new AC(2, outLength, rate);
 
   const src = offlineCtx.createBufferSource();
   src.buffer = audioBuffer;
   src.playbackRate.value = speed;
   src.preservesPitch = false;
-  if ('detune' in src) src.detune.value = 0;
 
   const bass = offlineCtx.createBiquadFilter();
-  bass.type = 'lowshelf'; bass.frequency.value = 120; bass.gain.value = +$('bass').value;
+  bass.type='lowshelf'; bass.frequency.value=120; bass.gain.value=+$('bass').value;
 
-  let prev = bass;
-  src.connect(prev);
+  let prev = bass; src.connect(prev);
   EQ_BANDS.forEach((b,i)=>{
     const f = offlineCtx.createBiquadFilter();
-    f.type = b.type; f.frequency.value = b.freq; f.Q.value = 1;
-    f.gain.value = eqValues[i];
-    prev.connect(f); prev = f;
+    f.type=b.type; f.frequency.value=b.freq; f.Q.value=1; f.gain.value=eqValues[i];
+    prev.connect(f); prev=f;
   });
 
-  const dry = offlineCtx.createGain();
-  const wet = offlineCtx.createGain();
+  const dry = offlineCtx.createGain(), wet = offlineCtx.createGain();
   const revNode = offlineCtx.createConvolver();
   revNode.buffer = makeReverbImpulse(offlineCtx, 2.2, 2.5);
-  const revAmt = +$('reverb').value / 100;
+  const revAmt = +$('reverb').value/100;
   dry.gain.value = 1 - revAmt*0.45;
   wet.gain.value = revAmt;
-
-  prev.connect(dry);
-  prev.connect(revNode);
-  revNode.connect(wet);
+  prev.connect(dry); prev.connect(revNode); revNode.connect(wet);
 
   const master = offlineCtx.createGain();
   master.gain.value = Math.pow(10, (+$('gain').value)/20);
-  dry.connect(master);
-  wet.connect(master);
-  master.connect(offlineCtx.destination);
-
+  dry.connect(master); wet.connect(master); master.connect(offlineCtx.destination);
   src.start(0);
 
-  offlineCtx.startRendering().then(rendered => {
+  offlineCtx.startRendering().then(rendered=>{
     const wavBlob = bufferToWav(rendered);
-    downloadBlob(wavBlob, (($('inTitle').value||'track') + '_chips.wav'));
-    $('exportHint').textContent = '✓ Аудио готово и скачано (WAV)';
+    downloadBlob(wavBlob, (($('inTitle').value||'track')+'_chips.wav'));
+    $('exportHint').textContent = '✓ Аудио скачано (WAV)';
     toast('Аудио экспортировано');
   }).catch(err=>{
-    console.error(err);
-    $('exportHint').textContent = 'Ошибка рендера: '+err.message;
+    $('exportHint').textContent = 'Ошибка: '+err.message;
   });
 }
-
 function bufferToWav(buffer){
-  const numCh = buffer.numberOfChannels;
-  const sr = buffer.sampleRate;
-  const len = buffer.length;
-  const bytes = 44 + len * numCh * 2;
-  const ab = new ArrayBuffer(bytes);
-  const view = new DataView(ab);
-  function writeStr(offset, str){ for(let i=0;i<str.length;i++) view.setUint8(offset+i, str.charCodeAt(i)); }
-
-  writeStr(0,'RIFF'); view.setUint32(4, bytes-8, true); writeStr(8,'WAVE');
-  writeStr(12,'fmt '); view.setUint32(16,16,true);
+  const numCh = buffer.numberOfChannels, sr = buffer.sampleRate, len = buffer.length;
+  const bytes = 44 + len*numCh*2;
+  const ab = new ArrayBuffer(bytes), view = new DataView(ab);
+  function ws(o,s){ for(let i=0;i<s.length;i++) view.setUint8(o+i, s.charCodeAt(i)); }
+  ws(0,'RIFF'); view.setUint32(4,bytes-8,true); ws(8,'WAVE');
+  ws(12,'fmt '); view.setUint32(16,16,true);
   view.setUint16(20,1,true); view.setUint16(22,numCh,true);
   view.setUint32(24,sr,true); view.setUint32(28,sr*numCh*2,true);
   view.setUint16(32,numCh*2,true); view.setUint16(34,16,true);
-  writeStr(36,'data'); view.setUint32(40, len*numCh*2, true);
-
-  let offset = 44;
-  const channels = [];
-  for(let c=0;c<numCh;c++) channels.push(buffer.getChannelData(c));
-  for(let i=0;i<len;i++){
-    for(let c=0;c<numCh;c++){
-      let s = Math.max(-1, Math.min(1, channels[c][i]));
-      view.setInt16(offset, s < 0 ? s*0x8000 : s*0x7FFF, true);
-      offset += 2;
-    }
+  ws(36,'data'); view.setUint32(40,len*numCh*2,true);
+  let offset=44;
+  const channels=[]; for(let c=0;c<numCh;c++) channels.push(buffer.getChannelData(c));
+  for(let i=0;i<len;i++) for(let c=0;c<numCh;c++){
+    let s = Math.max(-1, Math.min(1, channels[c][i]));
+    view.setInt16(offset, s<0? s*0x8000 : s*0x7FFF, true);
+    offset+=2;
   }
   return new Blob([view], {type:'audio/wav'});
 }
-
 function downloadBlob(blob, filename){
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = filename;
+  a.href = URL.createObjectURL(blob); a.download = filename;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href), 3000);
 }
 
-/* ---------- Экспорт PNG-карточки (с реальной волной) ---------- */
+/* ---------- Экспорт PNG карточки (с реальной волной и лого) ---------- */
 async function exportCardImage(){
-  const W = 900, H = 1200;
-  const canvas = document.createElement('canvas');
-  canvas.width = W; canvas.height = H;
-  const ctx = canvas.getContext('2d');
-  const accent = getComputedStyle(document.documentElement).getPropertyValue('--card-accent').trim() || '#ff3347';
+  const W=900, H=1200;
+  const canvas=document.createElement('canvas'); canvas.width=W; canvas.height=H;
+  const ctx=canvas.getContext('2d');
+  const accent=getComputedStyle(document.documentElement).getPropertyValue('--card-accent').trim()||'#ff3347';
 
-  const g = ctx.createLinearGradient(0,0,W,H);
+  const g=ctx.createLinearGradient(0,0,W,H);
   g.addColorStop(0,'#1a0005'); g.addColorStop(.5,'#0a0a0f'); g.addColorStop(1,'#2b0008');
-  ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
 
-  const stageBg = getComputedStyle($('previewStage')).backgroundImage;
-  const bgUrl = stageBg.match(/url\("?(.*?)"?\)/)?.[1];
+  const stageBg=getComputedStyle($('previewStage')).backgroundImage;
+  const bgUrl=stageBg.match(/url\("?(.*?)"?\)/)?.[1];
   if(bgUrl){
     try{
-      const bg = new Image(); bg.crossOrigin='anonymous'; bg.src = bgUrl;
-      await bg.decode();
-      ctx.drawImage(bg,0,0,W,H);
+      const bg=new Image(); bg.crossOrigin='anonymous'; bg.src=bgUrl;
+      await bg.decode(); ctx.drawImage(bg,0,0,W,H);
     }catch(e){}
   }
-  const ov = ctx.createLinearGradient(0,0,0,H);
-  ov.addColorStop(0,'rgba(0,0,0,0.15)');
-  ov.addColorStop(1,'rgba(0,0,0,0.65)');
-  ctx.fillStyle = ov; ctx.fillRect(0,0,W,H);
+  const ov=ctx.createLinearGradient(0,0,0,H);
+  ov.addColorStop(0,'rgba(0,0,0,0.15)'); ov.addColorStop(1,'rgba(0,0,0,0.65)');
+  ctx.fillStyle=ov; ctx.fillRect(0,0,W,H);
 
-  const cx = W/2, cw = 640, ch = 430, cy = H/2 - ch/2 + 40;
+  const cx=W/2, cw=640, ch=430, cy=H/2 - ch/2 + 40;
   ctx.save();
   roundRect(ctx, cx-cw/2, cy, cw, ch, 54);
-  const glassGrad = ctx.createLinearGradient(cx-cw/2, cy, cx+cw/2, cy+ch);
-  glassGrad.addColorStop(0,'rgba(255,255,255,0.30)');
-  glassGrad.addColorStop(.5,'rgba(255,255,255,0.10)');
-  glassGrad.addColorStop(1,'rgba(255,255,255,0.04)');
-  ctx.fillStyle = glassGrad; ctx.fill();
-  ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.lineWidth = 2.5; ctx.stroke();
+  const gg=ctx.createLinearGradient(cx-cw/2, cy, cx+cw/2, cy+ch);
+  gg.addColorStop(0,'rgba(255,255,255,0.32)');
+  gg.addColorStop(.5,'rgba(255,255,255,0.10)');
+  gg.addColorStop(1,'rgba(255,255,255,0.04)');
+  ctx.fillStyle=gg; ctx.fill();
+  ctx.strokeStyle='rgba(255,255,255,0.75)'; ctx.lineWidth=2.5; ctx.stroke();
   ctx.restore();
 
-  const coverEl = $('cardCover');
+  const coverEl=$('cardCover');
   if(coverEl.src){
     try{
-      const ci = new Image(); ci.crossOrigin='anonymous'; ci.src = coverEl.src;
+      const ci=new Image(); ci.crossOrigin='anonymous'; ci.src=coverEl.src;
       await ci.decode();
-      ctx.save();
-      roundRect(ctx, cx-cw/2+40, cy+70, 150, 150, 34); ctx.clip();
-      ctx.drawImage(ci, cx-cw/2+40, cy+70, 150, 150);
-      ctx.restore();
+      ctx.save(); roundRect(ctx,cx-cw/2+40,cy+70,150,150,34); ctx.clip();
+      ctx.drawImage(ci,cx-cw/2+40,cy+70,150,150); ctx.restore();
     }catch(e){}
   }
 
-  ctx.fillStyle = '#fff'; ctx.textBaseline = 'top';
-  ctx.font = '800 46px -apple-system, Segoe UI, Roboto, sans-serif';
+  ctx.fillStyle='#fff'; ctx.textBaseline='top';
+  ctx.font='800 46px -apple-system,Segoe UI,Roboto,sans-serif';
   ctx.fillText(($('inTitle').value||'БЕЗ НАЗВАНИЯ').slice(0,18), cx-cw/2+215, cy+85);
-  ctx.font = '600 24px -apple-system, Segoe UI, Roboto, sans-serif';
-  ctx.fillStyle = 'rgba(255,255,255,0.85)';
+  ctx.font='600 24px -apple-system,Segoe UI,Roboto,sans-serif';
+  ctx.fillStyle='rgba(255,255,255,0.85)';
   ctx.fillText(($('inArtist').value||'ИСПОЛНИТЕЛЬ').slice(0,24), cx-cw/2+215, cy+145);
-  ctx.font = '600 18px -apple-system, Segoe UI, Roboto, sans-serif';
-  ctx.fillStyle = 'rgba(255,255,255,0.7)';
+  ctx.font='600 18px -apple-system,Segoe UI,Roboto,sans-serif';
+  ctx.fillStyle='rgba(255,255,255,0.7)';
   ctx.fillText(($('inAlbum').value||'').slice(0,28).toUpperCase(), cx-cw/2+40, cy+35);
 
-  ctx.fillStyle = accent;
-  roundRect(ctx, cx-cw/2+215, cy+190, 150, 34, 17); ctx.fill();
-  ctx.fillStyle = '#fff'; ctx.font = '700 16px sans-serif';
+  ctx.fillStyle=accent; roundRect(ctx,cx-cw/2+215,cy+190,150,34,17); ctx.fill();
+  ctx.fillStyle='#fff'; ctx.font='700 16px sans-serif';
   ctx.fillText(($('inGenre').value||'GENRE').slice(0,16).toUpperCase(), cx-cw/2+230, cy+198);
 
-  // Реальная волна
-  const waveY = cy + 260;
-  const waveH = 90;
-  const bars = WAVE_BARS;
-  const avail = cw - 80;
+  const waveY=cy+260, waveH=90, bars=WAVE_BARS, avail=cw-80;
+  const curPct=(audio.duration && isFinite(audio.duration))?(audio.currentTime/audio.duration):0;
   for(let i=0;i<bars;i++){
-    const v = peaks.length ? peaks[i] : 0.1;
-    const bh = Math.max(8, v * waveH);
-    const x = cx-cw/2+40 + i*avail/bars;
-    const curPct = (audio.duration && isFinite(audio.duration)) ? (audio.currentTime/audio.duration) : 0;
-    const played = i/bars < curPct;
-    ctx.fillStyle = played ? accent : 'rgba(255,255,255,0.65)';
-    ctx.fillRect(x, waveY + (waveH-bh)/2, avail/bars - 3, bh);
+    const v=peaks.length?peaks[i]:0.1;
+    const bh=Math.max(8,v*waveH);
+    const x=cx-cw/2+40 + i*avail/bars;
+    const played=i/bars<curPct;
+    ctx.fillStyle=played?accent:'rgba(255,255,255,0.65)';
+    ctx.fillRect(x, waveY+(waveH-bh)/2, avail/bars-3, bh);
   }
 
-  // Водяной знак (только если лого загружен)
-  const wm = $('watermarkImg');
+  const wm=$('watermarkImg');
   if(wm.src && !wm.classList.contains('hidden')){
     try{
-      const wmImg = new Image(); wmImg.crossOrigin='anonymous'; wmImg.src = wm.src;
+      const wmImg=new Image(); wmImg.crossOrigin='anonymous'; wmImg.src=wm.src;
       await wmImg.decode();
-      const wh = 70, ww = wmImg.width * (wh/wmImg.height);
-      ctx.globalAlpha = +$('wmOpacity').value/100;
+      const wh=70, ww=wmImg.width*(wh/wmImg.height);
+      ctx.globalAlpha=(+$('wmOpacity').value)/100;
       ctx.drawImage(wmImg, W-60-ww, H-60-wh, ww, wh);
-      ctx.globalAlpha = 1;
+      ctx.globalAlpha=1;
     }catch(e){}
   }
 
-  const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
+  const blob=await new Promise(r=>canvas.toBlob(r,'image/png'));
   downloadBlob(blob, (($('inTitle').value||'track')+'_card.png'));
-  toast('Оформление сохранено (PNG)');
+  toast('Карточка сохранена (PNG)');
+}
+function roundRect(ctx,x,y,w,h,r){
+  ctx.beginPath(); ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
 }
 
-function roundRect(ctx, x, y, w, h, r){
-  ctx.beginPath();
-  ctx.moveTo(x+r,y);
-  ctx.arcTo(x+w,y,x+w,y+h,r);
-  ctx.arcTo(x+w,y+h,x,y+h,r);
-  ctx.arcTo(x,y+h,x,y,r);
-  ctx.arcTo(x,y,x+w,y,r);
-  ctx.closePath();
-}
-
-/* ---------- Экспорт видео (WebM) со звуком и анимациями ---------- */
+/* ---------- Экспорт видео (WebM) ---------- */
 async function exportVideo(){
   if(!audioBuffer){ toast('Сначала загрузи аудио'); return; }
   if(!audioCtx) ensureAudioContext();
   if(!('MediaRecorder' in window)){ toast('MediaRecorder не поддерживается'); return; }
+  $('exportHint').textContent='⏳ Готовим видео...';
 
-  $('exportHint').textContent = '⏳ Готовим видео...';
-
-  const W = 720, H = 1280; // вертикальное
-  const canvas = document.createElement('canvas');
-  canvas.width = W; canvas.height = H;
-  const ctx = canvas.getContext('2d');
-
-  // Источник видео — canvas
-  const canvasStream = canvas.captureStream(30);
-
-  // Аудио-дорожка из графа WebAudio
+  const W=720, H=1280;
+  const canvas=document.createElement('canvas'); canvas.width=W; canvas.height=H;
+  const ctx=canvas.getContext('2d');
+  const canvasStream=canvas.captureStream(30);
   if(mediaDestNode) canvasStream.addTrack(mediaDestNode.stream.getAudioTracks()[0]);
 
-  let mime = 'video/webm;codecs=vp8,opus';
-  if(!MediaRecorder.isTypeSupported(mime)) mime = 'video/webm';
-  if(!MediaRecorder.isTypeSupported(mime)) mime = '';
+  let mime='video/webm;codecs=vp8,opus';
+  if(!MediaRecorder.isTypeSupported(mime)) mime='video/webm';
+  if(!MediaRecorder.isTypeSupported(mime)) mime='';
 
   let recorder;
-  try {
-    recorder = new MediaRecorder(canvasStream, mime ? {mimeType:mime, videoBitsPerSecond:4_000_000} : undefined);
-  } catch(e){
-    $('exportHint').textContent = 'Ошибка MediaRecorder: '+e.message;
-    return;
-  }
+  try{ recorder=new MediaRecorder(canvasStream, mime?{mimeType:mime,videoBitsPerSecond:4_000_000}:undefined); }
+  catch(e){ $('exportHint').textContent='Ошибка: '+e.message; return; }
 
-  const chunks = [];
-  recorder.ondataavailable = e => { if(e.data && e.data.size) chunks.push(e.data); };
-  recorder.onstop = () => {
-    const blob = new Blob(chunks, {type:'video/webm'});
+  const chunks=[];
+  recorder.ondataavailable=e=>{ if(e.data&&e.data.size) chunks.push(e.data); };
+  recorder.onstop=()=>{
+    const blob=new Blob(chunks,{type:'video/webm'});
     downloadBlob(blob, (($('inTitle').value||'track')+'_chips.webm'));
-    $('exportHint').textContent = '✓ Видео готово и скачано (WebM)';
+    $('exportHint').textContent='✓ Видео скачано (WebM)';
     toast('Видео экспортировано');
   };
 
-  // Подготовка: вернуть трек в начало, запустить запись и воспроизведение
-  audio.currentTime = 0;
+  audio.currentTime=0;
   audioCtx.resume();
 
-  // Загружаем изображения заранее
-  const coverImg = new Image(); coverImg.crossOrigin='anonymous';
-  if($('cardCover').src) { coverImg.src = $('cardCover').src; try{ await coverImg.decode(); }catch(e){} }
-
-  const bgUrl = getComputedStyle($('previewStage')).backgroundImage.match(/url\("?(.*?)"?\)/)?.[1];
-  const bgImg = new Image(); bgImg.crossOrigin='anonymous';
-  if(bgUrl){ bgImg.src = bgUrl; try{ await bgImg.decode(); }catch(e){} }
-
-  const wmImg = new Image(); wmImg.crossOrigin='anonymous';
+  const coverImg=new Image(); coverImg.crossOrigin='anonymous';
+  if($('cardCover').src){ coverImg.src=$('cardCover').src; try{ await coverImg.decode(); }catch(e){} }
+  const bgUrl=getComputedStyle($('previewStage')).backgroundImage.match(/url\("?(.*?)"?\)/)?.[1];
+  const bgImg=new Image(); bgImg.crossOrigin='anonymous';
+  if(bgUrl){ bgImg.src=bgUrl; try{ await bgImg.decode(); }catch(e){} }
+  const wmImg=new Image(); wmImg.crossOrigin='anonymous';
   if(!$('watermarkImg').classList.contains('hidden') && $('watermarkImg').src){
-    wmImg.src = $('watermarkImg').src;
-    try{ await wmImg.decode(); }catch(e){}
+    wmImg.src=$('watermarkImg').src; try{ await wmImg.decode(); }catch(e){}
   }
 
-  const accent = getComputedStyle(document.documentElement).getPropertyValue('--card-accent').trim() || '#ff3347';
-  const startTime = performance.now();
-  const totalDur = (audio.duration && isFinite(audio.duration)) ? audio.duration / (+$('speed').value) : 30;
+  const accent=getComputedStyle(document.documentElement).getPropertyValue('--card-accent').trim()||'#ff3347';
+  const startTime=performance.now();
+  const totalDur=(audio.duration&&isFinite(audio.duration))?audio.duration/(+$('speed').value):30;
 
-  // Запускаем воспроизведение и запись
   recorder.start();
-  $('exportHint').textContent = '● Запись видео...';
-  try { await audio.play(); } catch(e){}
+  $('exportHint').textContent='● Запись видео...';
+  try{ await audio.play(); }catch(e){}
 
-  let stopped = false;
-  function stopRec(){
-    if(stopped) return;
-    stopped = true;
-    try{ recorder.stop(); }catch(e){}
-  }
+  let stopped=false;
+  function stopRec(){ if(stopped) return; stopped=true; try{ recorder.stop(); }catch(e){} }
 
   function drawFrame(now){
-    const t = (now - startTime) / 1000;
-    const intro = Math.min(1, t / 1.6);            // проявление
-    const easeIntro = 1 - Math.pow(1 - intro, 3);
+    const t=(now-startTime)/1000;
+    const intro=Math.min(1, t/1.6);
+    const easeIntro=1-Math.pow(1-intro,3);
 
-    // фон
-    ctx.fillStyle = '#08080b'; ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='#08080b'; ctx.fillRect(0,0,W,H);
     if(bgImg.width){
-      const scale = Math.max(W/bgImg.width, H/bgImg.height);
-      const dw = bgImg.width*scale, dh = bgImg.height*scale;
-      ctx.globalAlpha = 0.55 + 0.45*easeIntro;
-      ctx.drawImage(bgImg, (W-dw)/2, (H-dh)/2, dw, dh);
-      ctx.globalAlpha = 1;
+      const sc=Math.max(W/bgImg.width,H/bgImg.height);
+      const dw=bgImg.width*sc, dh=bgImg.height*sc;
+      ctx.globalAlpha=0.55+0.45*easeIntro;
+      ctx.drawImage(bgImg,(W-dw)/2,(H-dh)/2,dw,dh);
+      ctx.globalAlpha=1;
     }
-    // затемнение
-    const grad = ctx.createLinearGradient(0,0,0,H);
+    const grad=ctx.createLinearGradient(0,0,0,H);
     grad.addColorStop(0,'rgba(0,0,0,0.10)');
     grad.addColorStop(1,'rgba(0,0,0,0.65)');
-    ctx.fillStyle = grad; ctx.fillRect(0,0,W,H);
+    ctx.fillStyle=grad; ctx.fillRect(0,0,W,H);
 
-    // карточка
-    const cw = 580, ch = 420;
-    const cx = W/2, cy = H/2 - ch/2 + 30;
-    const scaleIn = 0.9 + 0.1*easeIntro;
-    const tilt = (+$('cardTilt').value) * Math.PI/180 * 0.2;
+    const cw=580, ch=420, cx=W/2, cy=H/2-ch/2+30;
+    const scaleIn=0.9+0.1*easeIntro;
+    const tilt=(+$('cardTilt')?.value||0)*Math.PI/180*0.2;
 
     ctx.save();
-    ctx.translate(cx, cy + ch/2);
-    ctx.scale(scaleIn, scaleIn);
-    ctx.rotate(tilt);
-    ctx.translate(-cx, -(cy + ch/2));
+    ctx.translate(cx, cy+ch/2); ctx.scale(scaleIn,scaleIn); ctx.rotate(tilt); ctx.translate(-cx,-(cy+ch/2));
 
-    // стекло
-    roundRect(ctx, cx-cw/2, cy, cw, ch, 52);
-    const gg = ctx.createLinearGradient(cx-cw/2, cy, cx+cw/2, cy+ch);
+    roundRect(ctx,cx-cw/2,cy,cw,ch,52);
+    const gg=ctx.createLinearGradient(cx-cw/2,cy,cx+cw/2,cy+ch);
     gg.addColorStop(0,`rgba(255,255,255,${0.30*easeIntro})`);
     gg.addColorStop(.5,`rgba(255,255,255,${0.10*easeIntro})`);
     gg.addColorStop(1,`rgba(255,255,255,${0.04*easeIntro})`);
-    ctx.fillStyle = gg; ctx.fill();
-    ctx.strokeStyle = `rgba(255,255,255,${0.45*easeIntro})`; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.fillStyle=gg; ctx.fill();
+    ctx.strokeStyle=`rgba(255,255,255,${0.75*easeIntro})`; ctx.lineWidth=2.5; ctx.stroke();
 
-    // блеск (проезжает по диагонали)
-    const shinePos = ((t*0.35) % 1);
-    if(+$('shineSpeed').value > 0 && t > 1){
-      ctx.save();
-      roundRect(ctx, cx-cw/2, cy, cw, ch, 52); ctx.clip();
-      const sx = cx-cw/2 + shinePos*(cw*2) - cw/2;
-      const shineGrad = ctx.createLinearGradient(sx, cy, sx+220, cy+ch);
+    const shinePos=((t*0.35)%1);
+    if(t>1){
+      ctx.save(); roundRect(ctx,cx-cw/2,cy,cw,ch,52); ctx.clip();
+      const sx=cx-cw/2 + shinePos*(cw*2) - cw/2;
+      const shineGrad=ctx.createLinearGradient(sx,cy,sx+220,cy+ch);
       shineGrad.addColorStop(0,'rgba(255,255,255,0)');
-      shineGrad.addColorStop(.5,'rgba(255,255,255,0.22)');
+      shineGrad.addColorStop(.5,'rgba(255,255,255,0.28)');
       shineGrad.addColorStop(1,'rgba(255,255,255,0)');
-      ctx.fillStyle = shineGrad;
-      ctx.fillRect(cx-cw/2, cy, cw, ch);
+      ctx.fillStyle=shineGrad; ctx.fillRect(cx-cw/2,cy,cw,ch);
       ctx.restore();
     }
 
-    ctx.globalAlpha = easeIntro;
+    ctx.globalAlpha=easeIntro;
 
-    // верхняя строка
-    ctx.fillStyle = 'rgba(255,255,255,0.8)';
-    ctx.font = '600 16px -apple-system, Segoe UI, Roboto, sans-serif';
-    ctx.textBaseline = 'top';
+    ctx.fillStyle='rgba(255,255,255,0.8)';
+    ctx.font='600 16px -apple-system,Segoe UI,Roboto,sans-serif';
+    ctx.textBaseline='top';
     ctx.fillText(($('inAlbum').value||'ALBUM').toUpperCase().slice(0,26), cx-cw/2+40, cy+34);
-    ctx.textAlign = 'right';
-    ctx.fillText('CHIPS STUDIO', cx+cw/2-40, cy+34);
-    ctx.textAlign = 'left';
+    ctx.textAlign='right'; ctx.fillText('LIQUID MUSIC', cx+cw/2-40, cy+34); ctx.textAlign='left';
 
-    // обложка
     if(coverImg.width){
-      ctx.save();
-      roundRect(ctx, cx-cw/2+40, cy+70, 140, 140, 32); ctx.clip();
-      const s = Math.max(140/coverImg.width, 140/coverImg.height);
-      const dw = coverImg.width*s, dh = coverImg.height*s;
-      ctx.drawImage(coverImg, cx-cw/2+40 + (140-dw)/2, cy+70 + (140-dh)/2, dw, dh);
+      ctx.save(); roundRect(ctx,cx-cw/2+40,cy+70,140,140,32); ctx.clip();
+      const s=Math.max(140/coverImg.width,140/coverImg.height);
+      const dw=coverImg.width*s, dh=coverImg.height*s;
+      ctx.drawImage(coverImg, cx-cw/2+40+(140-dw)/2, cy+70+(140-dh)/2, dw, dh);
       ctx.restore();
     }
 
-    // название
-    ctx.fillStyle = '#fff';
-    ctx.font = '800 44px -apple-system, Segoe UI, Roboto, sans-serif';
+    ctx.fillStyle='#fff'; ctx.font='800 44px -apple-system,Segoe UI,Roboto,sans-serif';
     ctx.fillText(($('inTitle').value||'БЕЗ НАЗВАНИЯ').slice(0,16), cx-cw/2+200, cy+82);
-    ctx.font = '600 22px -apple-system, Segoe UI, Roboto, sans-serif';
-    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    ctx.font='600 22px -apple-system,Segoe UI,Roboto,sans-serif';
+    ctx.fillStyle='rgba(255,255,255,0.85)';
     ctx.fillText(($('inArtist').value||'ИСПОЛНИТЕЛЬ').slice(0,22), cx-cw/2+200, cy+140);
 
-    // чип жанра
-    ctx.fillStyle = accent;
-    roundRect(ctx, cx-cw/2+200, cy+180, 140, 32, 16); ctx.fill();
-    ctx.fillStyle = '#fff'; ctx.font = '700 15px sans-serif';
+    ctx.fillStyle=accent; roundRect(ctx,cx-cw/2+200,cy+180,140,32,16); ctx.fill();
+    ctx.fillStyle='#fff'; ctx.font='700 15px sans-serif';
     ctx.fillText(($('inGenre').value||'GENRE').toUpperCase().slice(0,14), cx-cw/2+212, cy+188);
 
-    // волна по реальным пикам
-    const waveY = cy + 260;
-    const waveH = 90;
-    const bars = WAVE_BARS;
-    const avail = cw - 80;
-    const curPct = totalDur ? Math.min(1, (audio.currentTime || 0) / (audio.duration || 1)) : 0;
+    const waveY=cy+260, waveH=90, bars=WAVE_BARS, avail=cw-80;
+    const curPct=totalDur?Math.min(1,(audio.currentTime||0)/(audio.duration||1)):0;
     for(let i=0;i<bars;i++){
-      const v = peaks.length ? peaks[i] : 0.1;
-      const bh = Math.max(8, v*waveH);
-      const x = cx-cw/2+40 + i*avail/bars;
-      const played = i/bars < curPct;
-      ctx.fillStyle = played ? accent : 'rgba(255,255,255,0.55)';
-      ctx.fillRect(x, waveY + (waveH-bh)/2, avail/bars - 3, bh);
+      const v=peaks.length?peaks[i]:0.1;
+      const bh=Math.max(8,v*waveH);
+      const x=cx-cw/2+40 + i*avail/bars;
+      const played=i/bars<curPct;
+      ctx.fillStyle=played?accent:'rgba(255,255,255,0.55)';
+      ctx.fillRect(x, waveY+(waveH-bh)/2, avail/bars-3, bh);
     }
 
-    // прогресс-линия
-    const lineX = cx-cw/2+40, lineY = cy+ch-50, lineW = cw-80;
-    ctx.fillStyle = 'rgba(255,255,255,0.2)';
-    roundRect(ctx, lineX, lineY, lineW, 10, 5); ctx.fill();
-    ctx.fillStyle = accent;
-    roundRect(ctx, lineX, lineY, lineW*curPct, 10, 5); ctx.fill();
+    const lineX=cx-cw/2+40, lineY=cy+ch-50, lineW=cw-80;
+    ctx.fillStyle='rgba(255,255,255,0.2)'; roundRect(ctx,lineX,lineY,lineW,10,5); ctx.fill();
+    ctx.fillStyle=accent; roundRect(ctx,lineX,lineY,lineW*curPct,10,5); ctx.fill();
 
-    ctx.globalAlpha = 1;
-    ctx.restore();
+    ctx.globalAlpha=1; ctx.restore();
 
-    // водяной знак
     if(wmImg.width){
-      const wh = +$('wmSize').value * 2.2;
-      const ww = wmImg.width * (wh/wmImg.height);
-      const wx = W * (+$('wmX').value/100) - ww;
-      const wy = H * (+$('wmY').value/100) - wh;
-      ctx.globalAlpha = (+$('wmOpacity').value/100) * easeIntro;
-      ctx.drawImage(wmImg, wx, wy, ww, wh);
-      ctx.globalAlpha = 1;
+      const wh=(+$('wmSize').value)*2.2;
+      const ww=wmImg.width*(wh/wmImg.height);
+      const wx=W-50-ww, wy=H-70-wh;
+      ctx.globalAlpha=((+$('wmOpacity').value)/100)*easeIntro;
+      ctx.drawImage(wmImg,wx,wy,ww,wh);
+      ctx.globalAlpha=1;
     }
 
-    if(audio.ended || audio.currentTime >= (audio.duration - 0.05)){
-      stopRec();
-      return;
-    }
+    if(audio.ended || audio.currentTime >= (audio.duration-0.05)){ stopRec(); return; }
     requestAnimationFrame(drawFrame);
   }
   requestAnimationFrame(drawFrame);
@@ -1477,24 +1527,25 @@ async function exportVideo(){
 /* ---------- Toast ---------- */
 let toastTimer;
 function toast(msg){
-  const t = $('toast');
-  t.textContent = msg;
-  t.classList.add('show');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(()=>t.classList.remove('show'), 1900);
+  const t=$('toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'), 1900);
 }
 
 /* ---------- Init ---------- */
 (function init(){
+  buildTemplates();
+  applyTemplate();
+  buildMaterials();
   buildPresets();
   buildEQ();
   buildWave();
   setupLogo();
   updateMetaUI();
+  updateClock();
   $('dockCover').src = $('cardCover').src = 'data:image/svg+xml;utf8,' + encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a0008"/><stop offset="1" stop-color="#e11d2e"/></linearGradient></defs><rect width="200" height="200" fill="url(#g)"/><text x="50%" y="54%" font-family="Impact" font-size="70" fill="#fff" text-anchor="middle" opacity="0.9">C.</text></svg>`
+    `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a0008"/><stop offset="1" stop-color="#e11d2e"/></linearGradient></defs><rect width="200" height="200" fill="url(#g)"/><text x="50%" y="54%" font-family="Impact" font-size="70" fill="#fff" text-anchor="middle" opacity="0.9">♫</text></svg>`
   );
-  audio.volume = 0.9;
+  audio.volume=0.9;
   buildSummary();
 })();
 </script>
