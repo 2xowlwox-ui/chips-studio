@@ -54,25 +54,19 @@
   }
   .glass > *{position:relative;z-index:1;}
 
-  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;}
-  .brand{display:flex;align-items:center;gap:12px;cursor:pointer;}
-  .brand-logo{height:48px;width:auto;max-width:170px;object-fit:contain;filter:drop-shadow(0 6px 16px rgba(255,45,85,.45));background:transparent !important;}
-  .brand-fallback{font-family:Impact,"Arial Black",sans-serif;font-size:26px;letter-spacing:2px;line-height:1;
+  .topbar{display:flex;align-items:center;justify-content:center;margin-bottom:18px;padding:6px 0;}
+  .brand{display:flex;align-items:center;justify-content:center;cursor:pointer;width:100%;}
+  .brand-logo{
+    height:76px;width:auto;max-width:280px;object-fit:contain;
+    filter:drop-shadow(0 8px 22px rgba(255,45,85,.5));
+    background:transparent !important;
+  }
+  .brand-fallback{
+    font-family:Impact,"Arial Black",sans-serif;font-size:34px;letter-spacing:2px;line-height:1;
     background:linear-gradient(180deg,#fff,#8a8a9a 45%,#fff 55%,#4a4a55);
     -webkit-background-clip:text;background-clip:text;color:transparent;
-    text-shadow:0 0 24px rgba(255,45,85,.45);}
-  .top-actions{display:flex;align-items:center;gap:8px;}
-  .pill{
-    display:inline-flex;align-items:center;gap:7px;padding:9px 14px;border-radius:999px;
-    font-size:12.5px;font-weight:700;cursor:pointer;user-select:none;color:#fff;
-    background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);
-    backdrop-filter:blur(20px) saturate(180%);
-    -webkit-backdrop-filter:blur(20px) saturate(180%);
-    box-shadow:0 6px 18px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.12);
-    transition:.18s transform,.18s background;
+    text-shadow:0 0 24px rgba(255,45,85,.45);
   }
-  .pill:active{transform:scale(.96);}
-  .pill.active{background:linear-gradient(160deg,var(--accent),#b8002e);border-color:rgba(255,150,170,.7);box-shadow:0 8px 22px rgba(255,45,85,.45), inset 0 1px 0 rgba(255,255,255,.35);}
 
   .page{display:none;}
   .page.active{display:block;}
@@ -101,11 +95,6 @@
   .track-meta{flex:1;min-width:0;}
   .track-title{font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .track-sub{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .track-dur{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;flex:none;}
-  .track-heart{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);cursor:pointer;color:#fff;flex:none;}
-  .track-heart svg{width:16px;height:16px;display:block;}
-  .track-heart.on{background:linear-gradient(160deg,var(--accent2),#b8002e);border-color:rgba(255,150,170,.85);}
-  .track-heart.on svg{fill:currentColor;stroke:none;}
 
   .pl-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;}
   .pl-chip{padding:8px 14px;border-radius:999px;font-size:12px;font-weight:800;cursor:pointer;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);color:#fff;transition:.18s;}
@@ -144,8 +133,9 @@
   .chip{font-size:10px;padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:rgba(255,255,255,.85);}
   .chip.accent{background:rgba(255,45,85,.35);border-color:rgba(255,150,170,.6);}
 
+  /* Мини-плеер поднят выше, чтобы не сливался с нижним меню */
   .mini-player{
-    position:fixed;left:50%;transform:translateX(-50%);bottom:74px;z-index:90;
+    position:fixed;left:50%;transform:translateX(-50%);bottom:96px;z-index:90;
     width:calc(100% - 24px);max-width:680px;
     display:flex;align-items:center;gap:10px;padding:8px 10px;
     border-radius:20px;
@@ -155,7 +145,9 @@
     border:1px solid rgba(255,255,255,.18);
     box-shadow:0 20px 50px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.14);
     cursor:pointer;
+    transition:opacity .2s ease, transform .2s ease;
   }
+  .mini-player.hidden-by-tab{opacity:0;pointer-events:none;transform:translateX(-50%) translateY(20px);}
   .mp-cover{width:42px;height:42px;border-radius:10px;object-fit:cover;flex:none;background:#222;border:1px solid rgba(255,255,255,.3);}
   .mp-meta{flex:1;min-width:0;}
   .mp-title{font-size:12.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
@@ -166,11 +158,13 @@
   .mp-btn.play{background:linear-gradient(160deg,var(--accent2),#b8002e);border-color:rgba(255,150,170,.8);box-shadow:0 8px 22px rgba(255,45,85,.5), inset 0 1px 0 rgba(255,255,255,.45);}
 
   .mini-progress{
-    position:fixed;left:50%;transform:translateX(-50%);bottom:136px;z-index:91;
+    position:fixed;left:50%;transform:translateX(-50%);bottom:158px;z-index:91;
     width:calc(100% - 24px);max-width:680px;height:14px;
     display:flex;align-items:center;gap:8px;
     cursor:pointer;touch-action:none;
+    transition:opacity .2s ease, transform .2s ease;
   }
+  .mini-progress.hidden-by-tab{opacity:0;pointer-events:none;transform:translateX(-50%) translateY(20px);}
   .mini-progress .track{flex:1;height:4px;border-radius:999px;background:rgba(255,255,255,.16);position:relative;overflow:visible;}
   .mini-progress .fill{position:absolute;left:0;top:0;bottom:0;width:0%;border-radius:999px;background:linear-gradient(90deg,#fff,var(--accent));box-shadow:0 0 8px var(--accent);}
   .mini-progress .knob{position:absolute;top:50%;left:0%;width:14px;height:14px;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle at 35% 30%,#fff,#d7d7e0 45%,#8a8a96);border:1px solid rgba(255,255,255,.85);box-shadow:0 2px 8px rgba(0,0,0,.55), 0 0 10px var(--accent);pointer-events:none;}
@@ -211,7 +205,7 @@
   .np-btn.mode svg{width:16px;height:16px;}
 
   .np-wave{width:100%;max-width:360px;height:36px;display:flex;align-items:center;gap:2px;position:relative;margin-top:10px;cursor:pointer;touch-action:none;}
-  .np-wave .bar{flex:1;min-width:2px;border-radius:2px;background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,.3));height:10%;opacity:.5;transition:.15s;}
+  .np-wave .bar{flex:1;min-width:2px;border-radius:2px;background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,.3));height:10%;opacity:.5;transition:.15s;pointer-events:none;}
   .np-wave .bar.played{background:linear-gradient(180deg,#fff,var(--accent));opacity:1;box-shadow:0 0 8px var(--accent);}
   .np-wave .bar.current{opacity:1;box-shadow:0 0 14px var(--accent),0 0 3px #fff;}
   .np-wave.playing .bar.current{animation:curPulse .42s ease-in-out infinite alternate;}
@@ -243,9 +237,6 @@
     <div class="brand">
       <img id="brandLogo" class="brand-logo hidden" alt="logo">
       <div id="brandFallback" class="brand-fallback">CHIPS</div>
-    </div>
-    <div class="top-actions">
-      <div class="pill ghost" id="clockPill">--:--</div>
     </div>
   </div>
 
@@ -363,11 +354,6 @@
         <div class="np-btn" onclick="playNext()">
           <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l9-7z"/></svg>
         </div>
-        <div class="np-btn" onclick="toggleFavoriteCurrent()">
-          <svg id="npHeartIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.6l-1-1a5.5 5.5 0 00-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 000-7.8z"/>
-          </svg>
-        </div>
       </div>
 
       <div style="width:100%;max-width:360px;margin-top:16px;text-align:left;">
@@ -376,14 +362,13 @@
         <div class="fx-item"><div class="fx-top"><span>Реверб</span><b id="reverbVal">0%</b></div><input type="range" id="reverb" min="0" max="100" step="1" value="0"></div>
         <div class="fx-item"><div class="fx-top"><span>Бас-буст</span><b id="bassVal">0 dB</b></div><input type="range" id="bass" min="-12" max="12" step="1" value="0"></div>
         <div class="fx-item"><div class="fx-top"><span>Громкость эффекта</span><b id="gainVal">0 dB</b></div><input type="range" id="gain" min="-12" max="6" step="1" value="0"></div>
-        <button class="btn ghost small block" style="margin-top:6px" onclick="resetEQ()">Сбросить EQ</button>
+        <button class="btn ghost small block" style="margin-top:6px" onclick="resetAllParams()">Сбросить тонкие настройки</button>
       </div>
     </div>
   </div>
 
 </div>
 
-<!-- ПРОГРЕСС + МИНИ-ПЛЕЕР + НАВИГАЦИЯ -->
 <div class="mini-progress" id="miniProgress">
   <span class="time" id="mpCurTime">0:00</span>
   <div class="track">
@@ -398,11 +383,6 @@
   <div class="mp-meta">
     <div class="mp-title" id="mpTitle">Трек не загружен</div>
     <div class="mp-artist" id="mpArtist">Выбери аудиофайл</div>
-  </div>
-  <div class="mp-btn" id="mpHeartBtn" onclick="toggleFavoriteCurrent();event.stopPropagation();">
-    <svg id="mpHeartIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.6l-1-1a5.5 5.5 0 00-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 000-7.8z"/>
-    </svg>
   </div>
   <div class="mp-btn play" id="mpPlayBtn" onclick="togglePlay();event.stopPropagation();">
     <svg id="mpPlayIcon" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
@@ -444,8 +424,8 @@ let sourceNode=null, gainNode=null, bassNode=null, eqNodes=[], reverbNode=null, 
 let isPlaying = false, currentObjectUrl = null, peaks = [];
 const WAVE_BARS = 48;
 
-let favorites = [];       // треки пользователя
-let playlists = [];       // плейлисты (альбомы)
+let favorites = [];
+let playlists = [];
 let currentFavId = null;
 let currentPlaylistId = null;
 let playMode = 'sequence';
@@ -486,9 +466,8 @@ function removeBlackBackgroundFromImage(img, threshold=42, softness=28){
   for(let i=0;i<d.length;i+=4){
     const r=d[i], g=d[i+1], b=d[i+2];
     const maxc = Math.max(r,g,b);
-    if(maxc < threshold){
-      d[i+3] = 0;
-    } else if(maxc < threshold + softness){
+    if(maxc < threshold){ d[i+3] = 0; }
+    else if(maxc < threshold + softness){
       const t = (maxc - threshold) / softness;
       d[i+3] = Math.round(t * 255);
     }
@@ -496,12 +475,6 @@ function removeBlackBackgroundFromImage(img, threshold=42, softness=28){
   ctx.putImageData(imageData, 0, 0);
   return c.toDataURL('image/png');
 }
-
-function updateClock(){
-  const d = new Date();
-  $('clockPill').textContent = String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
-}
-setInterval(updateClock, 30000);
 
 /* ---------- Пики ---------- */
 function computePeaks(buffer, bars = WAVE_BARS){
@@ -526,8 +499,7 @@ function computePeaks(buffer, bars = WAVE_BARS){
 }
 
 function buildWave(){
-  const wave = $('npWave');
-  if(!wave) return;
+  const wave = $('npWave'); if(!wave) return;
   let html = '';
   for(let i=0;i<WAVE_BARS;i++){
     const h = peaks.length ? Math.max(6, peaks[i]*100) : 8;
@@ -549,14 +521,12 @@ function updateWaveProgress(){
 
 /* ---------- Пресеты и EQ ---------- */
 function buildPresets(){
-  const wrap = $('presets');
-  if(!wrap) return;
+  const wrap = $('presets'); if(!wrap) return;
   wrap.innerHTML = PRESETS.map(p => `<div class="preset ${p.id===activePreset?'active':''}" data-id="${p.id}">${p.name}<small>${p.sub}</small></div>`).join('');
   wrap.querySelectorAll('.preset').forEach(el => el.onclick = () => applyPreset(el.dataset.id));
 }
 function buildEQ(){
-  const wrap = $('eqContainer');
-  if(!wrap) return;
+  const wrap = $('eqContainer'); if(!wrap) return;
   wrap.innerHTML = EQ_BANDS.map((b,i)=>`<div class="eq-row"><label>${b.label}</label><input type="range" min="-12" max="12" step="1" value="0" data-i="${i}" id="eq${i}"><output id="eqOut${i}">0 dB</output></div>`).join('');
   wrap.querySelectorAll('input[type=range]').forEach(inp=>{
     inp.oninput=()=>{ const i=+inp.dataset.i; eqValues[i]=+inp.value; $('eqOut'+i).textContent=(+inp.value>0?'+':'')+inp.value+' dB'; applyLiveParams(); };
@@ -576,9 +546,7 @@ function setupLogo(){
       img.classList.remove('hidden');
       fb.classList.add('hidden');
     }catch(err){
-      img.src = LOGO_URL;
-      img.classList.remove('hidden');
-      fb.classList.add('hidden');
+      img.src = LOGO_URL; img.classList.remove('hidden'); fb.classList.add('hidden');
     }
   };
   source.onerror = () => {};
@@ -589,10 +557,14 @@ function setupLogo(){
 function switchPage(name){
   document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active', p.id==='page-'+name));
   document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active', n.dataset.nav===name));
+  // Скрываем мини-плеер и прогресс на вкладке "Плеер"
+  const hideMini = (name === 'now');
+  $('miniPlayer').classList.toggle('hidden-by-tab', hideMini);
+  $('miniProgress').classList.toggle('hidden-by-tab', hideMini);
   if(name==='collection') { renderPlaylists(); renderFavorites(); }
 }
 
-/* ---------- ГРАФ WebAudio (создаётся ОДИН РАЗ) ---------- */
+/* ---------- ГРАФ WebAudio (ОДИН РАЗ) ---------- */
 function ensureAudioContext(){
   if(audioCtx) return;
   const AC = window.AudioContext || window.webkitAudioContext;
@@ -613,12 +585,12 @@ function ensureAudioContext(){
   wetNode = audioCtx.createGain(); wetNode.gain.value=0;
   gainNode = audioCtx.createGain(); gainNode.gain.value=1;
 
-  limiterNode = audioCtx.createDynamicsCompressor();
-  limiterNode.threshold.value=-3; limiterNode.knee.value=6; limiterNode.ratio.value=12;
-  limiterNode.attack.value=0.003; limiterNode.release.value=0.25;
+  // мягкий лимитер (tanh), без "звона" DynamicsCompressor
+  limiterNode = audioCtx.createWaveShaper();
+  limiterNode.curve = makeTanhCurve(2048);
+  limiterNode.oversample = '2x';
 
   sourceNode.connect(bassNode);
-
   let prev = bassNode;
   eqNodes.forEach(n=>{ prev.connect(n); prev=n; });
   prev.connect(dryNode);
@@ -629,7 +601,14 @@ function ensureAudioContext(){
   gainNode.connect(limiterNode);
   limiterNode.connect(audioCtx.destination);
 }
-
+function makeTanhCurve(n){
+  const curve = new Float32Array(n);
+  for(let i=0;i<n;i++){
+    const x = (i/(n-1))*2 - 1;
+    curve[i] = Math.tanh(x * 1.4) / Math.tanh(1.4);
+  }
+  return curve;
+}
 function makeReverbImpulse(ctx, seconds, decay){
   const rate=ctx.sampleRate, len=rate*seconds, buf=ctx.createBuffer(2,len,rate);
   for(let ch=0;ch<2;ch++){ const d=buf.getChannelData(ch); for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,decay); }
@@ -638,12 +617,9 @@ function makeReverbImpulse(ctx, seconds, decay){
 
 function applyLiveParams(){
   if(!audioCtx) return;
-  audio.playbackRate = +$('speed').value;
-  audio.preservesPitch = true;
-
+  // playbackRate применяем только при отпускании слайдера, чтобы не щёлкало
   bassNode.gain.setTargetAtTime(+$('bass').value, audioCtx.currentTime, 0.05);
   eqNodes.forEach((n,i)=> n.gain.setTargetAtTime(eqValues[i], audioCtx.currentTime, 0.05));
-
   const rev = +$('reverb').value/100;
   wetNode.gain.setTargetAtTime(rev, audioCtx.currentTime, 0.08);
   dryNode.gain.setTargetAtTime(1 - rev*0.4, audioCtx.currentTime, 0.08);
@@ -662,6 +638,7 @@ function applyPreset(id){
   eqValues=p.eq.slice();
   eqValues.forEach((v,i)=>{ $('eq'+i).value=v; $('eqOut'+i).textContent=(v>0?'+':'')+v+' dB'; });
   document.querySelectorAll('#presets .preset').forEach(el=>el.classList.toggle('active', el.dataset.id===id));
+  if(audioCtx) audio.playbackRate = p.speed;
   applyLiveParams(); toast('Шаблон: '+p.name);
 }
 function resetEQ(){
@@ -669,7 +646,31 @@ function resetEQ(){
   eqValues.forEach((v,i)=>{ $('eq'+i).value=0; $('eqOut'+i).textContent='0 dB'; });
   applyLiveParams(); toast('EQ сброшен');
 }
-['speed','reverb','bass','gain'].forEach(id=> $(id)?.addEventListener('input', ()=> applyLiveParams()));
+
+/* ---------- Сброс всех тонких настроек ---------- */
+function resetAllParams(){
+  $('speed').value = 1;
+  $('reverb').value = 0;
+  $('bass').value = 0;
+  $('gain').value = 0;
+  eqValues = new Array(EQ_BANDS.length).fill(0);
+  for(let i=0;i<EQ_BANDS.length;i++){
+    const el = $('eq'+i); if(el){ el.value = 0; $('eqOut'+i).textContent = '0 dB'; }
+  }
+  activePreset = 'normal';
+  document.querySelectorAll('#presets .preset').forEach(el=>el.classList.toggle('active', el.dataset.id==='normal'));
+  if(audioCtx) audio.playbackRate = 1;
+  applyLiveParams();
+  toast('Тонкие настройки сброшены');
+}
+
+// Скорость: применяем только при отпускании (change), чтобы не трещало
+['speed'].forEach(id=> $(id)?.addEventListener('change', ()=>{
+  if(audioCtx) audio.playbackRate = +$('speed').value;
+  applyLiveParams();
+}));
+// Остальные — на input
+['reverb','bass','gain'].forEach(id=> $(id)?.addEventListener('input', ()=> applyLiveParams()));
 
 /* ---------- Плеер ---------- */
 function togglePlay(){
@@ -700,12 +701,11 @@ function updateProgress(){
   $('mpDurTime').textContent = fmt(audio.duration||0);
 }
 
-/* ---------- Перемотка ---------- */
-(function setupScrub(){
-  const bar = $('miniProgress');
+/* ---------- Перемотка: мини-прогресс + волна в плеере ---------- */
+function attachScrub(elem, getTrackRect){
   let dragging=false;
   function pctFromEvent(e){
-    const rect = bar.querySelector('.track').getBoundingClientRect();
+    const rect = getTrackRect();
     const cx = e.touches ? e.touches[0].clientX : e.clientX;
     return Math.max(0, Math.min(1, (cx - rect.left)/rect.width));
   }
@@ -713,14 +713,22 @@ function updateProgress(){
     if(!audio.duration || !isFinite(audio.duration)) return;
     audio.currentTime = pct * audio.duration;
     $('mpCurTime').textContent = fmt(audio.currentTime);
+    $('npCurTime').textContent = fmt(audio.currentTime);
     updateWaveProgress();
   }
-  function down(e){ if(!audio.src) return; dragging=true; bar.setPointerCapture?.(e.pointerId); seekToPct(pctFromEvent(e)); e.preventDefault(); }
+  function down(e){ if(!audio.src) return; dragging=true; elem.setPointerCapture?.(e.pointerId); seekToPct(pctFromEvent(e)); e.preventDefault(); }
   function move(e){ if(!dragging) return; seekToPct(pctFromEvent(e)); e.preventDefault(); }
   function up(){ dragging=false; }
-  bar.addEventListener('pointerdown', down); bar.addEventListener('pointermove', move); bar.addEventListener('pointerup', up); bar.addEventListener('pointercancel', up);
-  bar.addEventListener('touchstart', down, {passive:false}); bar.addEventListener('touchmove', move, {passive:false}); bar.addEventListener('touchend', up, {passive:false});
-})();
+  elem.addEventListener('pointerdown', down); elem.addEventListener('pointermove', move);
+  elem.addEventListener('pointerup', up); elem.addEventListener('pointercancel', up);
+  elem.addEventListener('touchstart', down, {passive:false});
+  elem.addEventListener('touchmove', move, {passive:false});
+  elem.addEventListener('touchend', up, {passive:false});
+}
+// мини-прогресс
+attachScrub($('miniProgress'), ()=> $('miniProgress').querySelector('.track').getBoundingClientRect());
+// волна в плеере
+attachScrub($('npWave'), ()=> $('npWave').getBoundingClientRect());
 
 /* ---------- Мета ---------- */
 function updateMetaUI(){
@@ -750,7 +758,7 @@ function saveFavorites(){
 }
 function updateFavCount(){ $('favCount').textContent = favorites.length; }
 
-/* ---------- Загрузка трека (сразу в избранное) ---------- */
+/* ---------- Загрузка трека ---------- */
 $('audioInput').addEventListener('change', e => {
   const file = e.target.files[0]; if(!file) return;
   pendingAudioFile = file;
@@ -773,20 +781,17 @@ function submitUpload(){
   const artist = $('inArtist').value.trim() || 'Неизвестен';
   const album = $('inAlbum').value.trim() || '';
   const genre = $('inGenre').value.trim() || '';
-
   const id = 'fav_'+Date.now()+'_'+Math.floor(Math.random()*1e5);
 
   const reader = new FileReader();
   reader.onload = () => {
     const dataUrl = reader.result;
     const cover = $('coverPreview').src || makeDefaultCover(title);
-
     const item = { id, title, artist, album, genre, cover, dataUrl };
     favorites.unshift(item);
     saveFavorites();
     renderFavorites(); updateFavCount(); renderHome();
 
-    // Сброс формы
     pendingAudioFile = null; pendingCoverFile = null;
     $('fileHint').textContent = 'Файл ещё не выбран';
     $('coverName').textContent = 'Обложка не выбрана';
@@ -794,8 +799,6 @@ function submitUpload(){
 
     toast('Трек добавлен в твой трек-лист');
     switchPage('collection');
-
-    // Сразу запускаем этот трек
     playFavorite(id);
   };
   reader.readAsDataURL(pendingAudioFile);
@@ -808,7 +811,7 @@ function makeDefaultCover(name){
   );
 }
 
-/* ---------- Воспроизведение из избранного ---------- */
+/* ---------- Воспроизведение ---------- */
 async function playFavorite(id){
   const item = favorites.find(f=>f.id===id); if(!item) return;
   ensureAudioContext();
@@ -838,6 +841,7 @@ async function playFavorite(id){
   $('mpTitle').textContent = item.title;
   $('mpArtist').textContent = item.artist;
 
+  if(audioCtx) audio.playbackRate = +$('speed').value;
   applyLiveParams();
   audio.play().catch(e=>toast('Ошибка: '+e.message));
   renderFavorites(); renderHome();
@@ -904,7 +908,7 @@ function playPrev(){
   playFavorite(list[idx].id);
 }
 
-/* ---------- Плейлисты (альбомы) ---------- */
+/* ---------- Плейлисты ---------- */
 function renderPlaylists(){
   const row = $('plRow'); if(!row) return;
   const all = `<div class="pl-chip ${currentPlaylistId===null?'active':''}" data-id="">Все треки</div>`;
@@ -940,32 +944,17 @@ function renderFavorites(){
         <div class="track-title">${escapeHtml(f.title)}</div>
         <div class="track-sub">${escapeHtml(f.artist)}${f.album?' • '+escapeHtml(f.album):''}</div>
       </div>
-      <div class="track-heart" data-del="${f.id}">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.6l-1-1a5.5 5.5 0 00-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 000-7.8z"/></svg>
-      </div>
     </div>
   `).join('');
   list.querySelectorAll('.track-item').forEach(el=>{
-    el.onclick = (e)=>{ if(e.target.closest('.track-heart')) return; playFavorite(el.dataset.id); };
-  });
-  list.querySelectorAll('.track-heart').forEach(el=>{
-    el.onclick = (e)=>{
-      e.stopPropagation();
-      const id = el.dataset.del;
-      favorites = favorites.filter(f=>f.id!==id);
-      playlists.forEach(pl=> pl.trackIds = pl.trackIds.filter(tid=>tid!==id));
-      if(currentFavId===id) currentFavId=null;
-      saveFavorites(); renderFavorites(); renderPlaylists(); updateFavCount(); renderHome();
-      toast('Удалено');
-    };
+    el.onclick = ()=> playFavorite(el.dataset.id);
   });
 }
 function escapeHtml(s){ return String(s).replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
 
 /* ---------- Главная ---------- */
 function renderHome(){
-  const wave = $('homeWave');
-  const albums = $('homeAlbums');
+  const wave = $('homeWave'), albums = $('homeAlbums');
   if(!wave || !albums) return;
   const items = favorites.slice(0, 8);
   if(!items.length){
@@ -999,7 +988,7 @@ function renderHome(){
 
 /* ---------- Init ---------- */
 (function init(){
-  buildPresets(); buildEQ(); setupLogo(); updateClock();
+  buildPresets(); buildEQ(); setupLogo();
 
   const defaultCover = makeDefaultCover('♪');
   $('mpCover').src = $('npCover').src = defaultCover;
