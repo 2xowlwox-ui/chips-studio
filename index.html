@@ -28,28 +28,32 @@
   body::before{
     content:"";position:fixed;inset:-10%;z-index:0;pointer-events:none;
     background:
-      radial-gradient(420px 420px at 20% 30%, rgba(255,45,85,.18), transparent 70%),
-      radial-gradient(520px 520px at 80% 70%, rgba(200,20,50,.14), transparent 70%),
-      radial-gradient(460px 460px at 60% 20%, rgba(120,0,20,.12), transparent 70%);
-    filter:blur(40px);
+      radial-gradient(420px 420px at 20% 30%, rgba(255,45,85,.16), transparent 70%),
+      radial-gradient(520px 520px at 80% 70%, rgba(200,20,50,.12), transparent 70%),
+      radial-gradient(460px 460px at 60% 20%, rgba(120,0,20,.10), transparent 70%);
     animation:blobFloat 20s ease-in-out infinite alternate;
   }
   @keyframes blobFloat{from{transform:translate(0,0) scale(1);}to{transform:translate(30px,-20px) scale(1.08);}}
 
   .app{position:relative;z-index:2;max-width:720px;margin:0 auto;padding:16px 16px 250px;}
 
+  /* Жидкое стекло без backdrop-filter: слоёные полупрозрачные заливки + световая кромка.
+     Выглядит так же глянцево, но не грузит GPU — аудио не трещит. */
   .glass{
     position:relative;border-radius:var(--radius);
-    background:rgba(255,255,255,.05);
-    backdrop-filter:blur(28px) saturate(180%);
-    -webkit-backdrop-filter:blur(28px) saturate(180%);
-    border:1px solid rgba(255,255,255,.14);
-    box-shadow:0 20px 50px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.12);
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.09) 0%, rgba(255,255,255,.045) 28%, rgba(255,255,255,.02) 100%),
+      rgba(26,8,12,.30);
+    border:1px solid rgba(255,255,255,.15);
+    box-shadow:
+      0 20px 50px rgba(0,0,0,.42),
+      inset 0 1px 0 rgba(255,255,255,.16),
+      inset 0 -1px 0 rgba(255,255,255,.04);
     overflow:hidden;
   }
   .glass::before{
     content:"";position:absolute;inset:0;pointer-events:none;
-    background:linear-gradient(180deg, rgba(255,255,255,.05) 0%, transparent 40%, rgba(0,0,0,.06) 100%);
+    background:linear-gradient(180deg, rgba(255,255,255,.06) 0%, transparent 40%, rgba(0,0,0,.07) 100%);
     border-radius:inherit;
   }
   .glass > *{position:relative;z-index:1;}
@@ -57,12 +61,12 @@
   .topbar{display:flex;align-items:center;justify-content:center;margin-bottom:18px;padding:6px 0;}
   .brand{display:flex;align-items:center;justify-content:center;cursor:pointer;width:100%;}
   .brand-logo{
-    height:76px;width:auto;max-width:280px;object-fit:contain;
-    filter:drop-shadow(0 8px 22px rgba(255,45,85,.5));
+    height:130px;width:auto;max-width:400px;object-fit:contain;
+    filter:drop-shadow(0 10px 26px rgba(255,45,85,.5));
     background:transparent !important;
   }
   .brand-fallback{
-    font-family:Impact,"Arial Black",sans-serif;font-size:34px;letter-spacing:2px;line-height:1;
+    font-family:Impact,"Arial Black",sans-serif;font-size:52px;letter-spacing:3px;line-height:1;
     background:linear-gradient(180deg,#fff,#8a8a9a 45%,#fff 55%,#4a4a55);
     -webkit-background-clip:text;background-clip:text;color:transparent;
     text-shadow:0 0 24px rgba(255,45,85,.45);
@@ -72,7 +76,11 @@
   .page.active{display:block;}
 
   .hero{padding:22px;margin-bottom:14px;border-radius:28px;position:relative;
-    background:linear-gradient(120deg, rgba(255,45,85,.35), rgba(180,8,30,.25) 50%, rgba(40,5,10,.35));
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.07) 0%, transparent 45%),
+      linear-gradient(120deg, rgba(255,45,85,.38), rgba(180,8,30,.28) 50%, rgba(40,5,10,.40));
+    border:1px solid rgba(255,255,255,.16);
+    box-shadow:0 20px 50px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.18);
     overflow:hidden;}
   .hero h1{margin:0 0 6px;font-size:26px;font-weight:900;letter-spacing:-.5px;}
   .hero p{margin:0 0 14px;color:rgba(255,255,255,.78);font-size:13px;}
@@ -86,33 +94,29 @@
   .track-list{display:flex;flex-direction:column;gap:6px;}
   .track-item{
     display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:16px;
-    background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);
+    background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.025));
+    border:1px solid rgba(255,255,255,.09);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
     cursor:pointer;transition:.18s;
   }
-  .track-item:hover{background:rgba(255,255,255,.09);}
+  .track-item:hover{background:linear-gradient(180deg, rgba(255,255,255,.11), rgba(255,255,255,.05));}
   .track-item.current{border-color:var(--accent);box-shadow:0 0 0 1px rgba(255,45,85,.55), 0 8px 20px rgba(255,45,85,.25);}
   .track-cover{width:48px;height:48px;border-radius:12px;object-fit:cover;flex:none;background:#222;}
   .track-meta{flex:1;min-width:0;}
   .track-title{font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .track-sub{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 
-  .pl-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;}
-  .pl-chip{padding:8px 14px;border-radius:999px;font-size:12px;font-weight:800;cursor:pointer;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);color:#fff;transition:.18s;}
-  .pl-chip.active{background:linear-gradient(160deg,var(--accent2),#b8002e);border-color:rgba(255,150,170,.8);box-shadow:0 6px 18px rgba(255,45,85,.4);}
-  .pl-add{padding:8px 14px;border-radius:999px;font-size:12px;font-weight:800;cursor:pointer;border:1px dashed rgba(255,255,255,.35);background:transparent;color:#fff;}
-
-  .input{width:100%;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);color:#fff;font-size:14px;outline:none;backdrop-filter:blur(10px);box-shadow:inset 0 1px 0 rgba(255,255,255,.1);}
+  .input{width:100%;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.15);
+    background:linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.04));
+    color:#fff;font-size:14px;outline:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.1);}
   .input::placeholder{color:rgba(255,255,255,.3);}
-  .search-row{display:flex;gap:8px;align-items:center;margin-bottom:12px;}
-  .search-row .input{flex:1;}
 
   .btn{
     display:inline-flex;align-items:center;justify-content:center;gap:8px;
     border-radius:999px;padding:11px 18px;font-size:13px;font-weight:800;cursor:pointer;
-    border:1px solid rgba(255,255,255,.2);color:#fff;background:rgba(255,255,255,.07);
-    backdrop-filter:blur(16px);
-    -webkit-backdrop-filter:blur(16px);
-    box-shadow:0 8px 22px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.14);
+    border:1px solid rgba(255,255,255,.2);color:#fff;
+    background:linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.05));
+    box-shadow:0 8px 22px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.16);
     transition:.18s transform;user-select:none;
   }
   .btn:active{transform:scale(.96);}
@@ -138,11 +142,11 @@
     width:calc(100% - 24px);max-width:680px;
     display:flex;align-items:center;gap:10px;padding:8px 10px;
     border-radius:20px;
-    background:rgba(15,5,8,.78);
-    backdrop-filter:blur(28px) saturate(190%);
-    -webkit-backdrop-filter:blur(28px) saturate(190%);
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.07) 0%, transparent 55%),
+      rgba(18,5,9,.90);
     border:1px solid rgba(255,255,255,.18);
-    box-shadow:0 20px 50px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.14);
+    box-shadow:0 20px 50px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.15);
     cursor:pointer;
     transition:opacity .2s ease, transform .2s ease;
   }
@@ -175,11 +179,11 @@
     display:flex;align-items:center;justify-content:space-around;
     padding:6px;
     border-radius:999px;
-    background:rgba(15,5,8,.82);
-    backdrop-filter:blur(28px) saturate(190%);
-    -webkit-backdrop-filter:blur(28px) saturate(190%);
-    border:1px solid rgba(255,255,255,.16);
-    box-shadow:0 20px 50px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.12);
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.08) 0%, transparent 55%),
+      rgba(18,5,9,.92);
+    border:1px solid rgba(255,255,255,.17);
+    box-shadow:0 20px 50px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.13);
   }
   .nav-item{
     flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;
@@ -213,12 +217,14 @@
   .np-times{display:flex;justify-content:space-between;width:100%;max-width:360px;font-size:10px;color:rgba(255,255,255,.7);font-variant-numeric:tabular-nums;margin-top:2px;}
 
   .hidden{display:none !important;}
-  .toast{position:fixed;left:50%;bottom:240px;transform:translateX(-50%) translateY(20px);padding:11px 18px;border-radius:999px;font-size:12.5px;font-weight:700;background:rgba(20,8,12,.92);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(16px);color:#fff;opacity:0;pointer-events:none;transition:.25s;z-index:200;box-shadow:0 12px 30px rgba(0,0,0,.5);}
+  .toast{position:fixed;left:50%;bottom:240px;transform:translateX(-50%) translateY(20px);padding:11px 18px;border-radius:999px;font-size:12.5px;font-weight:700;background:rgba(22,8,12,.94);border:1px solid rgba(255,255,255,.2);color:#fff;opacity:0;pointer-events:none;transition:.25s;z-index:200;box-shadow:0 12px 30px rgba(0,0,0,.5);}
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
   .file-hint{font-size:11px;color:var(--muted);margin-top:8px;text-align:center;}
   audio{display:none;}
 
-  .upload-form{padding:16px;border-radius:20px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);margin-bottom:14px;}
+  .upload-form{padding:16px;border-radius:20px;
+    background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+    border:1px solid rgba(255,255,255,.12);margin-bottom:14px;}
   .upload-form .field{margin-bottom:10px;}
   .upload-form label{display:block;font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;}
   .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
@@ -227,11 +233,6 @@
   .upload-row .meta{flex:1;min-width:0;}
   .upload-row .file-name{font-size:12px;color:#fff;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .upload-row .file-sub{font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-
-  .fx-item{margin-bottom:12px;}
-  .fx-top{display:flex;justify-content:space-between;font-size:12px;color:rgba(255,255,255,.85);margin-bottom:6px;}
-  .fx-top b{font-variant-numeric:tabular-nums;}
-  .fx-item input[type=range]{width:100%;accent-color:var(--accent);}
 </style>
 </head>
 <body>
@@ -248,7 +249,7 @@
   <div class="page active" id="page-home">
     <div class="hero glass">
       <h1>CHIPS Music</h1>
-      <p>Твоя личная музыка. Загрузи трек, заполни данные — он сразу окажется в твоём трек-листе.</p>
+      <p>Твоя личная музыка. Загрузи трек, заполни данные — он останется с тобой навсегда.</p>
       <div class="hero-actions">
         <button class="btn primary" onclick="switchPage('upload')">＋ Загрузить трек</button>
         <button class="btn ghost" onclick="switchPage('now')">▶ Сейчас играет</button>
@@ -315,15 +316,10 @@
   <!-- КОЛЛЕКЦИЯ -->
   <div class="page" id="page-collection">
     <div class="section glass" style="padding:16px;margin-bottom:14px;">
-      <div class="section-head"><h2>Плейлисты</h2></div>
-      <div class="pl-row" id="plRow"></div>
-      <div class="search-row">
-        <input class="input" id="newPlName" placeholder="Название нового плейлиста">
-        <button class="btn primary small" onclick="createPlaylist()">＋</button>
+      <div class="section-head">
+        <h2>Мои треки <span id="favCount" style="color:var(--accent2);font-size:11px">0</span></h2>
+        <span class="more hidden" id="albumFilterChip" onclick="clearAlbumFilter()"></span>
       </div>
-    </div>
-    <div class="section glass" style="padding:16px;margin-bottom:14px;">
-      <div class="section-head"><h2>Мои треки <span id="favCount" style="color:var(--accent2);font-size:11px">0</span></h2></div>
       <div id="favList" class="track-list"></div>
       <div id="favEmpty" class="file-hint">Загрузи первый трек на вкладке «Загрузить»</div>
     </div>
@@ -423,48 +419,76 @@ if (tg) { tg.ready(); tg.expand(); }
 const $ = id => document.getElementById(id);
 const audio = $('audio');
 
-/* ---------- Аудио ---------- */
+/* ---------- Аудио-граф ---------- */
 let audioCtx = null;
 let sourceNode=null, gainNode=null, bassNode=null, eqNodes=[],
     reverbNode=null, dryNode=null, wetNode=null, compNode=null;
+
 let isPlaying = false, currentObjectUrl = null, peaks = [];
 const WAVE_BARS = 48;
 let scrubbing = false;
 
-let favorites = [];
-let playlists = [];
+/* ---------- Библиотека ---------- */
+let favorites = [];          // метаданные (без самих аудио-файлов)
 let currentFavId = null;
-let currentPlaylistId = null;
+let currentAlbumFilter = null;
 let playMode = 'sequence';
 
 let pendingAudioFile = null;
 let pendingCoverFile = null;
 
+/* Кэши текущей сессии: blob файла и посчитанные пики волны */
 const blobCache = new Map();
 const peaksCache = new Map();
 const CACHE_MAX = 40;
 
-const EQ_BANDS = [
-  { label:'60 Hz', freq:60, type:'lowshelf' },
-  { label:'150 Hz', freq:150, type:'peaking' },
-  { label:'400 Hz', freq:400, type:'peaking' },
-  { label:'1 kHz', freq:1000, type:'peaking' },
-  { label:'4 kHz', freq:4000, type:'peaking' },
-  { label:'10 kHz', freq:10000, type:'highshelf' }
-];
-let eqValues = new Array(EQ_BANDS.length).fill(0);
+function cachePut(map, key, value){
+  if(map.size >= CACHE_MAX){ const oldest = map.keys().next().value; map.delete(oldest); }
+  map.set(key, value);
+}
 
-const PRESETS = [
-  { id:'normal', name:'Normal', sub:'без изменений', speed:1, reverb:0, bass:0, gain:0, eq:[0,0,0,0,0,0] },
-  { id:'speedup', name:'Speed Up', sub:'+18%', speed:1.18, reverb:8, bass:4, gain:0, eq:[2,1,0,1,3,2] },
-  { id:'slowed', name:'Slowed + Reverb', sub:'0.82x + wet', speed:0.82, reverb:55, bass:5, gain:-1, eq:[4,3,0,-1,2,1] },
-  { id:'bass', name:'Bass Boost', sub:'low shelf +10', speed:1, reverb:0, bass:10, gain:-2, eq:[5,4,0,0,0,1] },
-  { id:'nightcore', name:'Nightcore', sub:'1.25x', speed:1.25, reverb:4, bass:2, gain:0, eq:[2,1,0,2,4,3] },
-  { id:'club', name:'Wide / Club', sub:'wide + rev', speed:1, reverb:35, bass:6, gain:-2, eq:[3,2,0,2,3,4] }
-];
-let activePreset = 'normal';
+/* ---------- IndexedDB: музыка живёт ПОСТОЯННО, переживает обновления кода ---------- */
+const DB_NAME = 'chips_music_db';
+const STORE = 'tracks';
 
-/* ---------- УДАЛЕНИЕ ЧЁРНОГО ФОНА ---------- */
+function openDB(){
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = () => {
+      if(!req.result.objectStoreNames.contains(STORE)){
+        req.result.createObjectStore(STORE, { keyPath:'id' });
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+async function idbGetAll(){
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const r = db.transaction(STORE,'readonly').objectStore(STORE).getAll();
+    r.onsuccess = () => resolve(r.result || []);
+    r.onerror = () => reject(r.error);
+  });
+}
+async function idbGet(id){
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const r = db.transaction(STORE,'readonly').objectStore(STORE).get(id);
+    r.onsuccess = () => resolve(r.result || null);
+    r.onerror = () => reject(r.error);
+  });
+}
+async function idbPut(record){
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const r = db.transaction(STORE,'readwrite').objectStore(STORE).put(record);
+    r.onsuccess = () => resolve(true);
+    r.onerror = () => reject(r.error);
+  });
+}
+
+/* ---------- УДАЛЕНИЕ ЧЁРНОГО ФОНА У ЛОГО ---------- */
 function removeBlackBackgroundFromImage(img, threshold=42, softness=28){
   const c = document.createElement('canvas');
   const w = img.naturalWidth || img.width;
@@ -487,7 +511,7 @@ function removeBlackBackgroundFromImage(img, threshold=42, softness=28){
   return c.toDataURL('image/png');
 }
 
-/* ---------- Пики ---------- */
+/* ---------- Пики волны ---------- */
 function computePeaks(buffer, bars = WAVE_BARS){
   const out = new Array(bars).fill(0);
   const chCount = buffer.numberOfChannels, len = buffer.length, step = Math.floor(len/bars);
@@ -507,11 +531,6 @@ function computePeaks(buffer, bars = WAVE_BARS){
   if(maxPeak>0) for(let b=0;b<bars;b++) out[b]=Math.min(1,out[b]/maxPeak);
   for(let b=0;b<bars;b++) out[b]=Math.pow(out[b],0.7);
   return out;
-}
-
-function cachePut(map, key, value){
-  if(map.size >= CACHE_MAX){ const oldest = map.keys().next().value; map.delete(oldest); }
-  map.set(key, value);
 }
 
 function buildWave(){
@@ -536,23 +555,9 @@ function updateWaveProgress(){
   $('mpKnob').style.left = (pct*100)+'%';
 }
 
-function buildPresets(){
-  const wrap = $('presets'); if(!wrap) return;
-  wrap.innerHTML = PRESETS.map(p => `<div class="preset ${p.id===activePreset?'active':''}" data-id="${p.id}">${p.name}<small>${p.sub}</small></div>`).join('');
-  wrap.querySelectorAll('.preset').forEach(el => el.onclick = () => applyPreset(el.dataset.id));
-}
-function buildEQ(){
-  const wrap = $('eqContainer'); if(!wrap) return;
-  wrap.innerHTML = EQ_BANDS.map((b,i)=>`<div class="eq-row"><label>${b.label}</label><input type="range" min="-12" max="12" step="1" value="0" data-i="${i}" id="eq${i}"><output id="eqOut${i}">0 dB</output></div>`).join('');
-  wrap.querySelectorAll('input[type=range]').forEach(inp=>{
-    inp.oninput=()=>{ const i=+inp.dataset.i; eqValues[i]=+inp.value; $('eqOut'+i).textContent=(+inp.value>0?'+':'')+inp.value+' dB'; applyLiveParams(); };
-  });
-}
-
 /* ---------- Лого ---------- */
 function setupLogo(){
   const img=$('brandLogo'), fb=$('brandFallback');
-  try{ localStorage.removeItem('chips_logo_data'); localStorage.removeItem('chips_logo_clean_v1'); }catch(e){}
   const source = new Image();
   source.crossOrigin = 'anonymous';
   source.onload = () => {
@@ -576,34 +581,33 @@ function switchPage(name){
   const hideMini = (name === 'now');
   $('miniPlayer').classList.toggle('hidden-by-tab', hideMini);
   $('miniProgress').classList.toggle('hidden-by-tab', hideMini);
-  if(name==='collection') { renderPlaylists(); renderFavorites(); }
+  if(name==='collection') renderFavorites();
 }
 
-/* ---------- Граф WebAudio ---------- */
+/* ---------- WebAudio: собирается ОДИН раз, без искажающего WaveShaper ---------- */
 function ensureAudioContext(){
   if(audioCtx) return;
   const AC = window.AudioContext || window.webkitAudioContext;
-  audioCtx = new AC();
+  audioCtx = new AC({ latencyHint: 'playback' });
 
   sourceNode = audioCtx.createMediaElementSource(audio);
 
   bassNode = audioCtx.createBiquadFilter(); bassNode.type='lowshelf'; bassNode.frequency.value=120;
 
-  eqNodes = EQ_BANDS.map(b=>{
-    const f=audioCtx.createBiquadFilter(); f.type=b.type; f.frequency.value=b.freq; f.Q.value=1; return f;
-  });
+  eqNodes = [];
 
   reverbNode = audioCtx.createConvolver();
   reverbNode.normalize = true;
-  reverbNode.buffer = makeReverbImpulse(audioCtx, 0.4, 2.0);
+  reverbNode.buffer = makeReverbImpulse(audioCtx, 0.9, 2.5);
 
   dryNode = audioCtx.createGain(); dryNode.gain.value=1;
   wetNode = audioCtx.createGain(); wetNode.gain.value=0;
   gainNode = audioCtx.createGain(); gainNode.gain.value=1;
 
+  // Прозрачный страховочный компрессор: работает только на реальных пиках
   compNode = audioCtx.createDynamicsCompressor();
-  compNode.threshold.value = -20;
-  compNode.knee.value = 8;
+  compNode.threshold.value = -6;
+  compNode.knee.value = 12;
   compNode.ratio.value = 2;
   compNode.attack.value = 0.01;
   compNode.release.value = 0.25;
@@ -611,11 +615,9 @@ function ensureAudioContext(){
   sourceNode.connect(bassNode);
   let prev = bassNode;
   eqNodes.forEach(n=>{ prev.connect(n); prev=n; });
-
   prev.connect(dryNode);
   prev.connect(reverbNode);
   reverbNode.connect(wetNode);
-
   dryNode.connect(gainNode);
   wetNode.connect(gainNode);
   gainNode.connect(compNode);
@@ -641,37 +643,15 @@ function applyLiveParams(){
   $('reverbVal').textContent=$('reverb').value+'%';
   $('bassVal').textContent=(+$('bass').value>0?'+':'')+$('bass').value+' dB';
   $('gainVal').textContent=(+$('gain').value>0?'+':'')+$('gain').value+' dB';
+  $('npEffect').textContent = (+$('speed').value===1 && +$('reverb').value===0 && +$('bass').value===0) ? 'NORMAL' : 'FX';
 
   if(!audioCtx) return;
   const t = audioCtx.currentTime;
   bassNode.gain.setTargetAtTime(+$('bass').value, t, 0.05);
-  eqNodes.forEach((n,i)=> n.gain.setTargetAtTime(eqValues[i]||0, t, 0.05));
   const rev = +$('reverb').value/100;
   wetNode.gain.setTargetAtTime(rev, t, 0.08);
   dryNode.gain.setTargetAtTime(1 - rev*0.4, t, 0.08);
   gainNode.gain.setTargetAtTime(Math.pow(10, (+$('gain').value)/20), t, 0.05);
-}
-
-function applyPreset(id){
-  const p=PRESETS.find(x=>x.id===id); if(!p) return;
-  activePreset=id;
-  $('speed').value=p.speed; $('reverb').value=p.reverb; $('bass').value=p.bass; $('gain').value=p.gain;
-  eqValues=p.eq.slice();
-  eqValues.forEach((v,i)=>{
-    const el=$('eq'+i); if(el) el.value=v;
-    const out=$('eqOut'+i); if(out) out.textContent=(v>0?'+':'')+v+' dB';
-  });
-  document.querySelectorAll('#presets .preset').forEach(el=>el.classList.toggle('active', el.dataset.id===id));
-  if(audioCtx) audio.playbackRate = p.speed;
-  applyLiveParams(); toast('Шаблон: '+p.name);
-}
-function resetEQ(){
-  eqValues=new Array(EQ_BANDS.length).fill(0);
-  eqValues.forEach((v,i)=>{
-    const el=$('eq'+i); if(el) el.value=0;
-    const out=$('eqOut'+i); if(out) out.textContent='0 dB';
-  });
-  applyLiveParams(); toast('EQ сброшен');
 }
 
 function resetAllParams(){
@@ -679,22 +659,17 @@ function resetAllParams(){
   $('reverb').value = 0;
   $('bass').value = 0;
   $('gain').value = 0;
-  eqValues = new Array(EQ_BANDS.length).fill(0);
-  for(let i=0;i<EQ_BANDS.length;i++){
-    const el = $('eq'+i); if(el) el.value = 0;
-    const out = $('eqOut'+i); if(out) out.textContent = '0 dB';
-  }
-  activePreset = 'normal';
-  document.querySelectorAll('#presets .preset').forEach(el=>el.classList.toggle('active', el.dataset.id==='normal'));
   if(audioCtx) audio.playbackRate = 1;
   applyLiveParams();
   toast('Тонкие настройки сброшены');
 }
 
+// Скорость: применяем только при отпускании слайдера (change), чтобы не трещало
 ['speed'].forEach(id=> $(id)?.addEventListener('change', ()=>{
   if(audioCtx) audio.playbackRate = +$('speed').value;
   applyLiveParams();
 }));
+// Остальные — на input
 ['reverb','bass','gain'].forEach(id=> $(id)?.addEventListener('input', ()=> applyLiveParams()));
 
 /* ---------- Плеер ---------- */
@@ -727,7 +702,7 @@ function updateProgress(){
   $('mpDurTime').textContent = fmt(audio.duration||0);
 }
 
-/* ---------- Перемотка ---------- */
+/* ---------- Перемотка: картинка двигается сразу, seek — один раз на отпускании ---------- */
 function attachScrub(elem, getTrackRect){
   let dragging=false, pendingPct=null;
   function pctFromEvent(e){
@@ -788,21 +763,20 @@ function updateMetaUI(){
   $('mpArtist').textContent = artist;
 }
 
-/* ---------- Хранилище ---------- */
-function loadFavorites(){
+/* ---------- Библиотека из IndexedDB ---------- */
+async function loadLibrary(){
   try{
-    const rawFav = localStorage.getItem('chips_favorites_v3');
-    favorites = rawFav ? JSON.parse(rawFav) : [];
-    const rawPl = localStorage.getItem('chips_playlists_v3');
-    playlists = rawPl ? JSON.parse(rawPl) : [];
-  }catch(e){ favorites=[]; playlists=[]; }
-  renderPlaylists(); renderFavorites(); updateFavCount(); renderHome();
-}
-function saveFavorites(){
-  try{
-    localStorage.setItem('chips_favorites_v3', JSON.stringify(favorites));
-    localStorage.setItem('chips_playlists_v3', JSON.stringify(playlists));
-  }catch(e){ toast('Не удалось сохранить (хранилище переполнено)'); }
+    const all = await idbGetAll();
+    all.sort((a,b)=>(b.ts||0)-(a.ts||0));
+    favorites = all.map(r => ({
+      id:r.id, title:r.title, artist:r.artist, album:r.album||'', genre:r.genre||'', cover:r.cover
+    }));
+    all.forEach(r => { if(r.audioBlob) cachePut(blobCache, r.id, r.audioBlob); });
+  }catch(e){
+    favorites = [];
+    toast('Хранилище недоступно: '+ (e && e.message ? e.message : 'ошибка'));
+  }
+  updateFavCount(); renderFavorites(); renderHome();
 }
 function updateFavCount(){ $('favCount').textContent = favorites.length; }
 
@@ -823,34 +797,37 @@ $('coverInput').addEventListener('change', e => {
   reader.readAsDataURL(file);
 });
 
-function submitUpload(){
+async function submitUpload(){
   if(!pendingAudioFile){ toast('Выбери аудиофайл'); return; }
   const title = $('inTitle').value.trim() || pendingAudioFile.name.replace(/\.[^.]+$/,'');
   const artist = $('inArtist').value.trim() || 'Неизвестен';
   const album = $('inAlbum').value.trim() || '';
   const genre = $('inGenre').value.trim() || '';
   const id = 'fav_'+Date.now()+'_'+Math.floor(Math.random()*1e5);
+  const cover = $('coverPreview').src || makeDefaultCover(title);
 
-  const reader = new FileReader();
-  reader.onload = () => {
-    const dataUrl = reader.result;
-    const cover = $('coverPreview').src || makeDefaultCover(title);
-    const item = { id, title, artist, album, genre, cover, dataUrl };
-    favorites.unshift(item);
-    cachePut(blobCache, id, pendingAudioFile);
-    saveFavorites();
-    renderFavorites(); updateFavCount(); renderHome();
+  const record = { id, title, artist, album, genre, cover, audioBlob: pendingAudioFile, ts: Date.now() };
 
-    pendingAudioFile = null; pendingCoverFile = null;
-    $('fileHint').textContent = 'Файл ещё не выбран';
-    $('coverName').textContent = 'Обложка не выбрана';
-    $('inTitle').value = ''; $('inArtist').value = ''; $('inAlbum').value = ''; $('inGenre').value = '';
+  try{
+    await idbPut(record);
+  }catch(e){
+    toast('Не удалось сохранить трек в хранилище');
+    return;
+  }
 
-    toast('Трек добавлен в твой трек-лист');
-    switchPage('collection');
-    playFavorite(id);
-  };
-  reader.readAsDataURL(pendingAudioFile);
+  favorites.unshift({ id, title, artist, album, genre, cover });
+  cachePut(blobCache, id, pendingAudioFile);
+
+  pendingAudioFile = null; pendingCoverFile = null;
+  $('fileHint').textContent = 'Файл ещё не выбран';
+  $('coverName').textContent = 'Обложка не выбрана';
+  $('inTitle').value = ''; $('inArtist').value = ''; $('inAlbum').value = ''; $('inGenre').value = '';
+  $('coverPreview').src = makeDefaultCover('♪');
+
+  toast('Трек добавлен в твой трек-лист');
+  updateFavCount(); renderFavorites(); renderHome();
+  switchPage('collection');
+  playFavorite(id);
 }
 
 function makeDefaultCover(name){
@@ -864,13 +841,14 @@ function makeDefaultCover(name){
 async function playFavorite(id){
   const item = favorites.find(f=>f.id===id); if(!item) return;
   ensureAudioContext();
-  if(audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(()=>{});
+  if(audioCtx.state === 'suspended') audioCtx.resume().catch(()=>{});
 
   try{
     let blob = blobCache.get(id);
     if(!blob){
-      const res = await fetch(item.dataUrl);
-      blob = await res.blob();
+      const rec = await idbGet(id);
+      if(!rec || !rec.audioBlob){ toast('Файл трека не найден в хранилище'); return; }
+      blob = rec.audioBlob;
       cachePut(blobCache, id, blob);
     }
     if(currentObjectUrl) URL.revokeObjectURL(currentObjectUrl);
@@ -929,9 +907,9 @@ function updateModeUI(){
 
 /* ---------- Переход ---------- */
 function getActiveList(){
-  if(currentPlaylistId){
-    const pl = playlists.find(p=>p.id===currentPlaylistId);
-    if(pl) return favorites.filter(f=>pl.trackIds.includes(f.id));
+  if(currentAlbumFilter){
+    const filtered = favorites.filter(f => (f.album||'').trim() === currentAlbumFilter);
+    if(filtered.length) return filtered;
   }
   return favorites;
 }
@@ -967,32 +945,18 @@ function playPrev(){
   playFavorite(list[idx].id);
 }
 
-/* ---------- Плейлисты ---------- */
-function renderPlaylists(){
-  const row = $('plRow'); if(!row) return;
-  const all = `<div class="pl-chip ${currentPlaylistId===null?'active':''}" data-id="">Все треки</div>`;
-  const chips = playlists.map(pl=>`<div class="pl-chip ${currentPlaylistId===pl.id?'active':''}" data-id="${pl.id}">${escapeHtml(pl.name)} <small>(${pl.trackIds.length})</small></div>`).join('');
-  row.innerHTML = all + chips + `<div class="pl-add" onclick="createPlaylist()">＋ Новый</div>`;
-  row.querySelectorAll('.pl-chip').forEach(el=>{
-    el.onclick = ()=>{ currentPlaylistId = el.dataset.id || null; renderPlaylists(); renderFavorites(); };
-  });
-}
-function createPlaylist(){
-  const input = $('newPlName');
-  const name = input.value.trim();
-  if(!name){ toast('Введите название'); return; }
-  playlists.push({ id: 'pl_'+Date.now(), name, trackIds:[] });
-  input.value='';
-  saveFavorites(); renderPlaylists(); renderHome(); toast('Альбом создан');
-}
-
+/* ---------- Коллекция ---------- */
 function renderFavorites(){
   const list = $('favList'); const empty = $('favEmpty');
+  const chip = $('albumFilterChip');
   if(!list) return;
   let items = favorites;
-  if(currentPlaylistId){
-    const pl = playlists.find(p=>p.id===currentPlaylistId);
-    items = pl ? favorites.filter(f=>pl.trackIds.includes(f.id)) : [];
+  if(currentAlbumFilter){
+    items = favorites.filter(f => (f.album||'').trim() === currentAlbumFilter);
+    chip.textContent = 'Альбом: '+currentAlbumFilter+' ✕';
+    chip.classList.remove('hidden');
+  } else {
+    chip.classList.add('hidden');
   }
   if(!items.length){ list.innerHTML=''; empty.style.display='block'; return; }
   empty.style.display='none';
@@ -1009,6 +973,10 @@ function renderFavorites(){
     el.onclick = ()=> playFavorite(el.dataset.id);
   });
 }
+function clearAlbumFilter(){
+  currentAlbumFilter = null;
+  renderFavorites();
+}
 function escapeHtml(s){ return String(s).replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
 
 /* ---------- Главная ---------- */
@@ -1018,7 +986,7 @@ function renderHome(){
   const items = favorites.slice(0, 8);
   if(!items.length){
     wave.innerHTML = '<div class="file-hint">Пока нет треков — загрузи первый!</div>';
-    albums.innerHTML = '<div class="file-hint">Тут появятся твои альбомы.</div>';
+    albums.innerHTML = '<div class="file-hint">Альбомы появятся, когда укажешь альбом у трека.</div>';
     return;
   }
   wave.innerHTML = items.map(f => `
@@ -1032,32 +1000,47 @@ function renderHome(){
   `).join('');
   wave.querySelectorAll('.track-item').forEach(el=> el.onclick = ()=> playFavorite(el.dataset.id));
 
-  albums.innerHTML = playlists.length
-    ? playlists.map(pl=>`
-      <div class="track-item" data-id="${pl.id}">
-        <div class="track-cover" style="display:flex;align-items:center;justify-content:center;font-size:20px;background:linear-gradient(135deg,#3b2a33,#e11d2e)">📀</div>
+  const albumNames = [];
+  favorites.forEach(f=>{
+    const a = (f.album||'').trim();
+    if(a && !albumNames.includes(a)) albumNames.push(a);
+  });
+  albums.innerHTML = albumNames.length
+    ? albumNames.map(a => {
+        const count = favorites.filter(f => (f.album||'').trim() === a).length;
+        const first = favorites.find(f => (f.album||'').trim() === a);
+        return `
+      <div class="track-item" data-album="${escapeHtml(a)}">
+        <img class="track-cover" src="${first.cover}" alt="cover">
         <div class="track-meta">
-          <div class="track-title">${escapeHtml(pl.name)}</div>
-          <div class="track-sub">${pl.trackIds.length} треков</div>
+          <div class="track-title">${escapeHtml(a)}</div>
+          <div class="track-sub">${count} треков</div>
         </div>
-      </div>
-    `).join('')
-    : '<div class="file-hint">Альбомы создаются на вкладке «Коллекция».</div>';
+      </div>`;
+      }).join('')
+    : '<div class="file-hint">Альбомы появятся, когда укажешь альбом у трека.</div>';
+  albums.querySelectorAll('.track-item').forEach(el=>{
+    el.onclick = ()=>{
+      currentAlbumFilter = el.dataset.album;
+      switchPage('collection');
+      renderFavorites();
+    };
+  });
 }
 
 /* ---------- Init ---------- */
-(function init(){
-  buildPresets(); buildEQ(); setupLogo();
+(async function init(){
+  setupLogo();
 
   const defaultCover = makeDefaultCover('♪');
   $('mpCover').src = $('npCover').src = defaultCover;
   $('coverPreview').src = defaultCover;
 
   audio.volume=0.9;
-  loadFavorites();
   updateModeUI();
   buildWave();
   updateMetaUI();
+  await loadLibrary();
 })();
 </script>
 </body>
