@@ -6,15 +6,13 @@ if (tg) { tg.ready(); tg.expand(); }
 const $ = id => document.getElementById(id);
 const audio = $('audio');
 
-/* ---------- Аудио-граф ---------- */
+/* ---------- Аудио ---------- */
 let audioCtx = null;
-let sourceNode=null, splitNode=null, gainNode=null, bassNode=null,
-    eqNodes=[], reverbNode=null, dryNode=null, wetNode=null, compNode=null;
-let reverbConnected = false;
-
+let sourceNode=null, gainNode=null, bassNode=null, eqNodes=[],
+    reverbNode=null, dryNode=null, wetNode=null, compNode=null;
 let isPlaying = false, currentObjectUrl = null, peaks = [];
 const WAVE_BARS = 48;
-let scrubbing = false; // идёт ли перемотка пальцем (блокируем перерисовку от timeupdate)
+let scrubbing = false;
 
 let favorites = [];
 let playlists = [];
@@ -25,7 +23,6 @@ let playMode = 'sequence';
 let pendingAudioFile = null;
 let pendingCoverFile = null;
 
-/* Кэши: файл и пики декодируем один раз, а не на каждое воспроизведение */
 const blobCache = new Map();
 const peaksCache = new Map();
 const CACHE_MAX = 40;
@@ -50,7 +47,6 @@ const PRESETS = [
 ];
 let activePreset = 'normal';
 
-/* ---------- УДАЛЕНИЕ ЧЁРНОГО ФОНА ---------- */
 function removeBlackBackgroundFromImage(img, threshold=42, softness=28){
   const c = document.createElement('canvas');
   const w = img.naturalWidth || img.width;
@@ -73,7 +69,6 @@ function removeBlackBackgroundFromImage(img, threshold=42, softness=28){
   return c.toDataURL('image/png');
 }
 
-/* ---------- Пики ---------- */
 function computePeaks(buffer, bars = WAVE_BARS){
   const out = new Array(bars).fill(0);
   const chCount = buffer.numberOfChannels, len = buffer.length, step = Math.floor(len/bars);
@@ -96,10 +91,7 @@ function computePeaks(buffer, bars = WAVE_BARS){
 }
 
 function cachePut(map, key, value){
-  if(map.size >= CACHE_MAX){
-    const oldest = map.keys().next().value;
-    map.delete(oldest);
-  }
+  if(map.size >= CACHE_MAX){ const oldest = map.keys().next().value; map.delete(oldest); }
   map.set(key, value);
 }
 
@@ -114,7 +106,7 @@ function buildWave(){
   updateWaveProgress();
 }
 function updateWaveProgress(){
-  if(scrubbing) return; // во время драга пальцем не перехватываем отрисовку
+  if(scrubbing) return;
   const wave=$('npWave'); if(!wave) return;
   const bars=wave.querySelectorAll('.bar');
   const dur=audio.duration||0, cur=audio.currentTime||0;
@@ -125,7 +117,6 @@ function updateWaveProgress(){
   $('mpKnob').style.left = (pct*100)+'%';
 }
 
-/* ---------- Пресеты и EQ ---------- */
 function buildPresets(){
   const wrap = $('presets'); if(!wrap) return;
   wrap.innerHTML = PRESETS.map(p => `<div class="preset ${p.id===activePreset?'active':''}" data-id="${p.id}">${p.name}<small>${p.sub}</small></div>`).join('');
@@ -139,7 +130,6 @@ function buildEQ(){
   });
 }
 
-/* ---------- Лого ---------- */
 function setupLogo(){
   const img=$('brandLogo'), fb=$('brandFallback');
   try{ localStorage.removeItem('chips_logo_data'); localStorage.removeItem('chips_logo_clean_v1'); }catch(e){}
@@ -159,7 +149,6 @@ function setupLogo(){
   source.src = LOGO_URL + '?v=' + Date.now();
 }
 
-/* ---------- Страницы ---------- */
 function switchPage(name){
   document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active', p.id==='page-'+name));
   document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active', n.dataset.nav===name));
@@ -169,12 +158,11 @@ function switchPage(name){
   if(name==='collection') { renderPlaylists(); renderFavorites(); }
 }
 
-/* ---------- ГРАФ WebAudio (создаётся ОДИН раз) ---------- */
+/* ---------- Граф: простой и надёжный ---------- */
 function ensureAudioContext(){
   if(audioCtx) return;
   const AC = window.AudioContext || window.webkitAudioContext;
-  // playback'ный латенси-хинт = больше запас в буфере, меньше недогрузок на мобильных
-  audioCtx = new AC({ latencyHint: 'playback' });
+  audioCtx = new AC();
 
   sourceNode = audioCtx.createMediaElementSource(audio);
 
@@ -184,22 +172,19 @@ function ensureAudioContext(){
     const f=audioCtx.createBiquadFilter(); f.type=b.type; f.frequency.value=b.freq; f.Q.value=1; return f;
   });
 
-  // Точка разветвления dry/wet — через неё включаем/выключаем конволюр
-  splitNode = audioCtx.createGain();
-
   reverbNode = audioCtx.createConvolver();
   reverbNode.normalize = true;
-  reverbNode.buffer = makeReverbImpulse(audioCtx, 1.4, 2.5);
+  reverbNode.buffer = makeReverbImpulse(audioCtx, 0.4, 2.0); // короткий импульс = меньше нагрузки
 
   dryNode = audioCtx.createGain(); dryNode.gain.value=1;
-  wetNode = audioCtx.createGain(); wetNode.gain.value=0;
+  wetNode = audioCtx.createGain(); wetNode.gain.value=0; // по умолчанию тихо
   gainNode = audioCtx.createGain(); gainNode.gain.value=1;
 
-  // Прозрачный страховочный лимитер вместо WaveShaper:
-  // WaveShaper с tanh-кривой искажал ВЕСЬ сигнал даже на дефолтных настройках — это и был «песок»
+  // Мягкий страховочный компрессор вместо WaveShaper.
+  // Default threshold = -24. Здесь -20: он почти не работает на нормальном аудио и не даёт «песка».
   compNode = audioCtx.createDynamicsCompressor();
-  compNode.threshold.value = -6;
-  compNode.knee.value = 12;
+  compNode.threshold.value = -20;
+  compNode.knee.value = 8;
   compNode.ratio.value = 2;
   compNode.attack.value = 0.01;
   compNode.release.value = 0.25;
@@ -207,24 +192,16 @@ function ensureAudioContext(){
   sourceNode.connect(bassNode);
   let prev = bassNode;
   eqNodes.forEach(n=>{ prev.connect(n); prev=n; });
-  prev.connect(splitNode);
-  splitNode.connect(dryNode);
+
+  // Классическая разветвлённая цепочка (как в рабочем оригинале)
+  prev.connect(dryNode);
+  prev.connect(reverbNode);
+  reverbNode.connect(wetNode);
+
   dryNode.connect(gainNode);
   wetNode.connect(gainNode);
   gainNode.connect(compNode);
   compNode.connect(audioCtx.destination);
-}
-
-/* Реверб жрёт CPU постоянно, даже при wet=0. Подключаем его только когда он реально нужен */
-function setReverbEnabled(on){
-  if(!audioCtx || !splitNode) return;
-  if(on && !reverbConnected){
-    splitNode.connect(reverbNode);
-    reverbConnected = true;
-  } else if(!on && reverbConnected){
-    try{ splitNode.disconnect(reverbNode); }catch(e){}
-    reverbConnected = false;
-  }
 }
 
 function makeReverbImpulse(ctx, seconds, decay){
@@ -234,7 +211,7 @@ function makeReverbImpulse(ctx, seconds, decay){
     let last=0;
     for(let i=0;i<len;i++){
       const white=(Math.random()*2-1);
-      last = last*0.62 + white*0.38; // смягчаем шум — хвост без «шипения»
+      last = last*0.62 + white*0.38;
       d[i]=last*Math.pow(1-i/len,decay);
     }
   }
@@ -242,7 +219,6 @@ function makeReverbImpulse(ctx, seconds, decay){
 }
 
 function applyLiveParams(){
-  // Подписи обновляем всегда, аудио-параметры — только когда граф существует
   $('speedVal').textContent=(+$('speed').value).toFixed(2)+'x';
   $('reverbVal').textContent=$('reverb').value+'%';
   $('bassVal').textContent=(+$('bass').value>0?'+':'')+$('bass').value+' dB';
@@ -256,7 +232,6 @@ function applyLiveParams(){
   wetNode.gain.setTargetAtTime(rev, t, 0.08);
   dryNode.gain.setTargetAtTime(1 - rev*0.4, t, 0.08);
   gainNode.gain.setTargetAtTime(Math.pow(10, (+$('gain').value)/20), t, 0.05);
-  setReverbEnabled(rev > 0.005);
 }
 
 function applyPreset(id){
@@ -281,7 +256,6 @@ function resetEQ(){
   applyLiveParams(); toast('EQ сброшен');
 }
 
-/* ---------- Сброс всех тонких настроек ---------- */
 function resetAllParams(){
   $('speed').value = 1;
   $('reverb').value = 0;
@@ -299,12 +273,10 @@ function resetAllParams(){
   toast('Тонкие настройки сброшены');
 }
 
-// Скорость: применяем только при отпускании слайдера (change), чтобы не трещало
 ['speed'].forEach(id=> $(id)?.addEventListener('change', ()=>{
   if(audioCtx) audio.playbackRate = +$('speed').value;
   applyLiveParams();
 }));
-// Остальные — на input
 ['reverb','bass','gain'].forEach(id=> $(id)?.addEventListener('input', ()=> applyLiveParams()));
 
 /* ---------- Плеер ---------- */
@@ -330,14 +302,14 @@ function updatePlayUI(){
 }
 function fmt(t){ if(!isFinite(t)) return '0:00'; const m=Math.floor(t/60), s=Math.floor(t%60); return m+':'+(s<10?'0':'')+s; }
 function updateProgress(){
-  if(scrubbing) return; // не перекрываем позицию, которую тянет палец
+  if(scrubbing) return;
   $('npCurTime').textContent = fmt(audio.currentTime||0);
   $('npDurTime').textContent = fmt(audio.duration||0);
   $('mpCurTime').textContent = fmt(audio.currentTime||0);
   $('mpDurTime').textContent = fmt(audio.duration||0);
 }
 
-/* ---------- Перемотка: визуально двигаем сразу, seek — ОДИН раз на отпускании ---------- */
+/* ---------- Перемотка: только по отпусканию ---------- */
 function attachScrub(elem, getTrackRect){
   let dragging=false, pendingPct=null;
   function pctFromEvent(e){
@@ -398,7 +370,6 @@ function updateMetaUI(){
   $('mpArtist').textContent = artist;
 }
 
-/* ---------- Хранилище ---------- */
 function loadFavorites(){
   try{
     const rawFav = localStorage.getItem('chips_favorites_v3');
@@ -416,7 +387,6 @@ function saveFavorites(){
 }
 function updateFavCount(){ $('favCount').textContent = favorites.length; }
 
-/* ---------- Загрузка трека ---------- */
 $('audioInput').addEventListener('change', e => {
   const file = e.target.files[0]; if(!file) return;
   pendingAudioFile = file;
@@ -447,7 +417,7 @@ function submitUpload(){
     const cover = $('coverPreview').src || makeDefaultCover(title);
     const item = { id, title, artist, album, genre, cover, dataUrl };
     favorites.unshift(item);
-    cachePut(blobCache, id, pendingAudioFile); // blob уже в памяти — fetch по dataURL не нужен
+    cachePut(blobCache, id, pendingAudioFile);
     saveFavorites();
     renderFavorites(); updateFavCount(); renderHome();
 
@@ -470,7 +440,6 @@ function makeDefaultCover(name){
   );
 }
 
-/* ---------- Воспроизведение ---------- */
 async function playFavorite(id){
   const item = favorites.find(f=>f.id===id); if(!item) return;
   ensureAudioContext();
@@ -488,7 +457,6 @@ async function playFavorite(id){
     audio.src = currentObjectUrl;
     audio.load();
 
-    // Пики считаем один раз на трек, декодим через ОДИН общий контекст
     let cached = peaksCache.get(id);
     if(!cached){
       const arrBuf = await blob.arrayBuffer();
@@ -517,7 +485,6 @@ async function playFavorite(id){
   renderFavorites(); renderHome();
 }
 
-/* ---------- Режимы ---------- */
 function cycleMode(){
   const modes = ['sequence','repeat-all','repeat-one','shuffle'];
   playMode = modes[(modes.indexOf(playMode)+1)%modes.length];
@@ -538,7 +505,6 @@ function updateModeUI(){
   btn.style.opacity = playMode==='sequence' ? .65 : 1;
 }
 
-/* ---------- Переход ---------- */
 function getActiveList(){
   if(currentPlaylistId){
     const pl = playlists.find(p=>p.id===currentPlaylistId);
@@ -578,7 +544,6 @@ function playPrev(){
   playFavorite(list[idx].id);
 }
 
-/* ---------- Плейлисты ---------- */
 function renderPlaylists(){
   const row = $('plRow'); if(!row) return;
   const all = `<div class="pl-chip ${currentPlaylistId===null?'active':''}" data-id="">Все треки</div>`;
@@ -622,7 +587,6 @@ function renderFavorites(){
 }
 function escapeHtml(s){ return String(s).replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
 
-/* ---------- Главная ---------- */
 function renderHome(){
   const wave = $('homeWave'), albums = $('homeAlbums');
   if(!wave || !albums) return;
@@ -656,7 +620,6 @@ function renderHome(){
     : '<div class="file-hint">Альбомы создаются на вкладке «Коллекция».</div>';
 }
 
-/* ---------- Init ---------- */
 (function init(){
   buildPresets(); buildEQ(); setupLogo();
 
