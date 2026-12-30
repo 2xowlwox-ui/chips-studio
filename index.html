@@ -4,6 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>CHIPS Music — Liquid Glass</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#ff2d55">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CHIPS Music">
+<link rel="apple-touch-icon" href="icon-192.png">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   :root{
@@ -793,36 +800,33 @@ function processCover(file){
     const url=URL.createObjectURL(file);
     const img=new Image();
     img.onload=function(){
-      let out = null;
       try{
         const S=512;
         const c=document.createElement('canvas');
         c.width=S; c.height=S;
         const ctx=c.getContext('2d');
         const iw=img.naturalWidth, ih=img.naturalHeight;
-        // фон: растянутая обложка
-        const bgScale = Math.max(S/iw, S/ih) * 1.3;
-        try{ ctx.filter = 'blur(28px) brightness(0.55)'; }catch(e){}
-        ctx.drawImage(img, (S-iw*bgScale)/2, (S-ih*bgScale)/2, iw*bgScale, ih*bgScale);
-        try{ ctx.filter = 'none'; }catch(e){}
-        ctx.fillStyle = 'rgba(5,0,2,.30)';
+        const scale=Math.max(S/iw, S/ih)*1.25;
+        const bw=iw*scale, bh=ih*scale;
+        ctx.filter='blur(24px)';
+        ctx.drawImage(img, (S-bw)/2, (S-bh)/2, bw, bh);
+        ctx.filter='none';
+        ctx.fillStyle='rgba(0,0,0,.25)';
         ctx.fillRect(0,0,S,S);
-        // весь арт по центру, пропорции сохранены
-        const scale = Math.min(S/iw, S/ih) * 0.92;
-        const w = iw*scale, h = ih*scale;
-        ctx.shadowColor = 'rgba(0,0,0,.65)';
-        ctx.shadowBlur = 26;
-        ctx.drawImage(img, (S-w)/2, (S-h)/2, w, h);
-        ctx.shadowBlur = 0;
-        out = c.toDataURL('image/jpeg', 0.88);
-      }catch(e){ out = null; }
-      URL.revokeObjectURL(url);
-      res(out);
+        const fit=Math.min(S/iw, S/ih)*0.9;
+        const dw=iw*fit, dh=ih*fit;
+        ctx.shadowColor='rgba(0,0,0,.6)'; ctx.shadowBlur=30;
+        ctx.drawImage(img, (S-dw)/2, (S-dh)/2, dw, dh);
+        ctx.shadowBlur=0;
+        URL.revokeObjectURL(url);
+        res(c.toDataURL('image/jpeg', 0.85));
+      }catch(e){ URL.revokeObjectURL(url); res(null); }
     };
     img.onerror=function(){ URL.revokeObjectURL(url); res(null); };
     img.src=url;
   });
 }
+
 
 /* ---------- Страницы ---------- */
 function switchPage(name){
@@ -1637,6 +1641,10 @@ document.addEventListener('visibilitychange', function(){
   updateModeUI();
   buildWave();
 })();
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  navigator.serviceWorker.register('sw.js').catch(function(){});
+}
+
 </script>
 </body>
 </html>
